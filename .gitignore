@@ -18,6 +18,11 @@ guide.md
 .pytest_cache/
 .ruff_cache/
 
+# Node / Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
 # Chunk notes
 chunks/
 explainations/
