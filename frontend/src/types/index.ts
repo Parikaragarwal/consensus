@@ -60,9 +60,11 @@ export interface SurveyCreate {
 }
 
 export interface OptionAnalytics {
-  option_id: string
+  id?: string
+  option_id?: string
   text: string
-  votes: number
+  votes?: number
+  vote_count?: number
   percentage: number
 }
 
@@ -75,9 +77,12 @@ export interface VoterAudit {
 
 export interface Analytics {
   poll_id: string
+  title?: string
+  is_active?: boolean
   total_votes: number
-  unique_voters: number
+  unique_voters?: number
   options: OptionAnalytics[]
+  show_voters?: boolean
   voters?: VoterAudit[]
   started_at?: string
   completion_rate?: number

@@ -112,7 +112,7 @@ export const VoterAuditTable: React.FC<VoterAuditTableProps> = ({
                     <td className="py-3 px-4">{v.option_text || v.option_id}</td>
                     <td className="py-3 px-4 text-stone-400 tabular flex items-center gap-1.5">
                       <Clock size={12} />
-                      {new Date(v.voted_at).toLocaleString()}
+                      {v.voted_at ? new Date(v.voted_at).toLocaleString() : 'Recent'}
                     </td>
                   </tr>
                 ))

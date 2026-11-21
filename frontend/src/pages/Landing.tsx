@@ -613,7 +613,7 @@ export default function Landing() {
                 <div className="flex items-center justify-between">
                   <Badge variant="live">LIVE</Badge>
                   <span className="text-xs font-semibold tabular" style={{ color: 'var(--text-secondary)' }}>
-                    {poll.votes.toLocaleString()} voices
+                    {(poll.votes ?? 0).toLocaleString()} voices
                   </span>
                 </div>
                 <h4 className="font-semibold text-sm leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>

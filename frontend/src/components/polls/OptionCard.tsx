@@ -105,13 +105,13 @@ export const OptionCard: React.FC<OptionCardProps> = ({
             className="text-xs font-semibold tabular"
             style={{ color: 'var(--text-secondary)' }}
           >
-            {voteCount.toLocaleString()} {voteCount === 1 ? 'vote' : 'votes'}
+            {(voteCount ?? 0).toLocaleString()} {voteCount === 1 ? 'vote' : 'votes'}
           </span>
           <span
             className="text-sm font-bold tabular"
             style={{ color: isSelected ? 'var(--accent-text, var(--accent-primary))' : 'var(--text-primary)' }}
           >
-            {percentage.toFixed(1)}%
+            {(percentage ?? 0).toFixed(1)}%
           </span>
         </div>
       </div>

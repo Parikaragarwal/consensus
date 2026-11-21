@@ -184,9 +184,9 @@ export default function SurveyView() {
           </h2>
 
           <div className="flex flex-col gap-3">
-            {currentPoll.options.map(option => {
-              const count = (currentPoll.tallies && currentPoll.tallies[option.id]) || 0
-              const total = currentPoll.total_votes || 0
+            {(currentPoll.options || []).map(option => {
+              const count = (currentPoll.tallies && currentPoll.tallies[option.id]) ?? option.vote_count ?? 0
+              const total = currentPoll.total_votes ?? 0
               const pct = total > 0 ? (count / total) * 100 : 0
               const isSelected = currentSelection.includes(option.id)
 

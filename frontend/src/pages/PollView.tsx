@@ -316,7 +316,7 @@ export default function PollView() {
 
             <div className="flex items-center justify-between text-xs font-semibold tabular pt-2 border-t" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}>
               <span>
-                Total Voices: <strong style={{ color: 'var(--text-primary)' }}>{totalVotes.toLocaleString()}</strong>
+                Total Voices: <strong style={{ color: 'var(--text-primary)' }}>{(totalVotes ?? 0).toLocaleString()}</strong>
               </span>
               <span className="text-[11px] font-normal" style={{ color: 'var(--text-secondary)' }}>
                 Press keys <kbd className="px-1 py-0.2 rounded border font-mono">1</kbd>–<kbd className="px-1 py-0.2 rounded border font-mono">{Math.min(9, poll.options.length)}</kbd> to quick-vote

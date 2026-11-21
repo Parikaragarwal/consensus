@@ -30,18 +30,20 @@ export const FullPictureBar: React.FC<FullPictureBarProps> = ({ options, totalVo
       {/* 4-hue segmented proportional bar */}
       <div className="relative w-full h-7 rounded-xl overflow-hidden flex border" style={{ borderColor: 'var(--border-hairline)' }}>
         {options.map((opt, i) => {
+          const optId = opt.option_id || opt.id || String(i)
+          const optVotes = opt.votes ?? opt.vote_count ?? 0
           const pct = opt.percentage || 0
           if (pct === 0) return null
           const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length]
           return (
             <div
-              key={opt.option_id}
+              key={optId}
               className="h-full relative group transition-all duration-300"
               style={{
                 width: `${pct}%`,
                 backgroundColor: color,
               }}
-              title={`${opt.text}: ${opt.votes} votes (${pct.toFixed(1)}%)`}
+              title={`${opt.text}: ${optVotes} votes (${pct.toFixed(1)}%)`}
             >
               {/* Subtle divider */}
               <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-white/20" />
@@ -53,10 +55,13 @@ export const FullPictureBar: React.FC<FullPictureBarProps> = ({ options, totalVo
       {/* Segment legend */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {options.map((opt, i) => {
+          const optId = opt.option_id || opt.id || String(i)
+          const optVotes = opt.votes ?? opt.vote_count ?? 0
+          const pct = opt.percentage || 0
           const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length]
           return (
             <div
-              key={opt.option_id}
+              key={optId}
               className="flex items-center gap-2.5 p-2 rounded-lg"
               style={{ background: 'var(--surface-elevated)' }}
             >
@@ -69,7 +74,7 @@ export const FullPictureBar: React.FC<FullPictureBarProps> = ({ options, totalVo
                   {opt.text}
                 </span>
                 <span className="text-[11px] tabular" style={{ color: 'var(--text-secondary)' }}>
-                  {opt.votes} ({opt.percentage.toFixed(1)}%)
+                  {optVotes} ({pct.toFixed(1)}%)
                 </span>
               </div>
             </div>

@@ -28,6 +28,9 @@ export default function Analytics() {
       .then(res => {
         if (!isMounted) return
         setData(res)
+        if (res.is_active !== undefined) {
+          setIsActive(res.is_active)
+        }
       })
       .catch(err => {
         if (!isMounted) return
@@ -125,13 +128,13 @@ export default function Analytics() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Total Votes"
-          value={data.total_votes.toLocaleString()}
+          value={(data.total_votes ?? 0).toLocaleString()}
           sublabel="Atomic Redis count"
           icon={<BarChart3 size={18} />}
         />
         <StatCard
           label="Unique Voters"
-          value={data.unique_voters.toLocaleString()}
+          value={(data.unique_voters ?? data.voters?.length ?? data.total_votes ?? 0).toLocaleString()}
           sublabel="Verified fingerprints"
           icon={<Users size={18} />}
         />
@@ -163,7 +166,7 @@ export default function Analytics() {
           </p>
         </div>
 
-        <FullPictureBar options={data.options} totalVotes={data.total_votes} />
+        <FullPictureBar options={data.options || []} totalVotes={data.total_votes ?? 0} />
       </Card>
 
       {/* Detailed Option Breakdown */}
@@ -173,31 +176,37 @@ export default function Analytics() {
         </h3>
 
         <div className="flex flex-col gap-4">
-          {data.options.map(opt => (
-            <div
-              key={opt.option_id}
-              className="p-4 rounded-xl border flex flex-col gap-2"
-              style={{
-                background: 'var(--surface-elevated)',
-                borderColor: 'var(--border-hairline)',
-              }}
-            >
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {opt.text}
-                </span>
-                <div className="flex items-baseline gap-2 tabular">
-                  <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    {opt.votes.toLocaleString()} votes
+          {(data.options || []).map((opt, idx) => {
+            const optId = opt.option_id || opt.id || String(idx)
+            const votes = opt.votes ?? opt.vote_count ?? 0
+            const pct = opt.percentage ?? 0
+
+            return (
+              <div
+                key={optId}
+                className="p-4 rounded-xl border flex flex-col gap-2"
+                style={{
+                  background: 'var(--surface-elevated)',
+                  borderColor: 'var(--border-hairline)',
+                }}
+              >
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {opt.text}
                   </span>
-                  <span className="font-bold text-sm" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-                    {opt.percentage.toFixed(1)}%
-                  </span>
+                  <div className="flex items-baseline gap-2 tabular">
+                    <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      {votes.toLocaleString()} votes
+                    </span>
+                    <span className="font-bold text-sm" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
+                      {pct.toFixed(1)}%
+                    </span>
+                  </div>
                 </div>
+                <LiveBar percentage={pct} />
               </div>
-              <LiveBar percentage={opt.percentage} />
-            </div>
-          ))}
+            )
+          })}
         </div>
       </Card>
 
@@ -206,7 +215,7 @@ export default function Analytics() {
         <VoterAuditTable
           voters={data.voters || []}
           isCreator={true}
-          showVotersPublicly={false}
+          showVotersPublicly={data.show_voters ?? false}
         />
       </Card>
     </div>

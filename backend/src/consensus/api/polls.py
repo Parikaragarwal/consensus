@@ -4,7 +4,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from redis.asyncio import Redis
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -539,6 +539,15 @@ async def get_poll_analytics(
 
     total_votes = sum(live_tallies.values())
 
+    # Calculate real-time unique voters from Redis choices hash and DB
+    unique_voters = await redis.hlen(f"poll:{poll_id_str}:choices")
+    if unique_voters == 0:
+        unique_stmt = select(func.count(func.distinct(VoteRecord.fingerprint))).where(VoteRecord.poll_id == poll_id)
+        unique_res = await db.execute(unique_stmt)
+        unique_voters = unique_res.scalar() or 0
+    if unique_voters == 0 and total_votes > 0:
+        unique_voters = total_votes
+
     # 3. Calculate option analytics with percentage shares
     options_analytics: list[OptionAnalytics] = []
     for opt in poll.options:
@@ -547,8 +556,10 @@ async def get_poll_analytics(
         options_analytics.append(
             OptionAnalytics(
                 id=opt.id,
+                option_id=opt.id,
                 text=opt.text,
                 vote_count=cnt,
+                votes=cnt,
                 percentage=percentage,
             )
         )
@@ -582,6 +593,7 @@ async def get_poll_analytics(
         title=poll.title,
         is_active=poll.is_active,
         total_votes=total_votes,
+        unique_voters=unique_voters,
         options=options_analytics,
         show_voters=poll.show_voters,
         voters=voters,

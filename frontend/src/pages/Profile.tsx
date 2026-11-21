@@ -231,7 +231,7 @@ export default function Profile() {
 
                         <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--text-secondary)' }}>
                           <span className="font-semibold tabular text-slate-300">
-                            {totalVotes.toLocaleString()} {totalVotes === 1 ? 'vote' : 'votes'}
+                            {(totalVotes ?? 0).toLocaleString()} {totalVotes === 1 ? 'vote' : 'votes'}
                           </span>
                           <span>•</span>
                           <span>{new Date(poll.created_at).toLocaleDateString()}</span>
@@ -308,7 +308,7 @@ export default function Profile() {
                     <div className="flex flex-col gap-1 min-w-0">
                       <span className="text-[11px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
                         <Clock size={12} />
-                        {new Date(item.voted_at).toLocaleString()}
+                        {item.voted_at ? new Date(item.voted_at).toLocaleString() : 'Recent'}
                       </span>
                       <h4 className="font-semibold text-sm truncate" style={{ color: 'var(--text-primary)' }}>
                         {item.poll_title}

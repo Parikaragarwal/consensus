@@ -103,9 +103,19 @@ class VoteResponse(BaseModel):
 
 class OptionAnalytics(BaseModel):
     id: uuid.UUID
+    option_id: Optional[uuid.UUID] = None
     text: str
     vote_count: int
+    votes: Optional[int] = None
     percentage: float = Field(..., description="Percentage of total votes (0.0 to 100.0)")
+
+    @model_validator(mode="after")
+    def sync_compat_fields(self) -> "OptionAnalytics":
+        if self.option_id is None:
+            self.option_id = self.id
+        if self.votes is None:
+            self.votes = self.vote_count
+        return self
 
 
 class VoterInfo(BaseModel):
@@ -120,6 +130,7 @@ class PollAnalyticsResponse(BaseModel):
     title: str
     is_active: bool
     total_votes: int
+    unique_voters: int = Field(0, description="Total unique participant fingerprints/users")
     options: list[OptionAnalytics]
     show_voters: bool
     voters: Optional[list[VoterInfo]] = None
