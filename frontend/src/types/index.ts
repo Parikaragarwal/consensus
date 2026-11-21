@@ -96,6 +96,12 @@ export interface VoteHistory {
   voted_at: string
 }
 
+export interface UserHistoryResponse {
+  user_id: string
+  total_votes_cast: number
+  history: VoteHistory[]
+}
+
 export interface TallyUpdate {
   type: 'tally_update'
   poll_id: string

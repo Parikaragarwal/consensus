@@ -41,7 +41,7 @@ export default function Profile() {
     getHistory()
       .then(res => {
         if (!isMounted) return
-        setHistory(res)
+        setHistory(Array.isArray(res) ? res : [])
       })
       .catch(err => {
         if (!isMounted) return
