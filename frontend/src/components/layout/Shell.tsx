@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import PuzzleBackdrop from './PuzzleBackdrop'
 import Navbar from './Navbar'
+import ThemeStudio from '../ui/ThemeStudio'
 
 interface ShellProps {
   children: ReactNode
@@ -43,6 +44,9 @@ export default function Shell({ children }: ShellProps) {
       >
         {children}
       </main>
+
+      {/* Live Interactive Theme Studio (Floating Color Lab) */}
+      <ThemeStudio />
     </>
   )
 }

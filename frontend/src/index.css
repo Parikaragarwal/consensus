@@ -12,14 +12,14 @@
   --bg-veil: rgba(251, 249, 245, 0.54);
   --surface-card: rgba(255, 255, 255, 0.88);
   --surface-elevated: #FFFFFF;
-  --border-hairline: rgba(190, 18, 60, 0.12);
+  --border-hairline: rgba(217, 119, 6, 0.16);
   --tile-seam-light: rgba(255, 255, 255, 0.65);
   --tile-seam-shadow: rgba(120, 80, 50, 0.16);
   --text-primary: #1C1917;         /* Warm stone-900 espresso */
   --text-secondary: #57534E;       /* Warm stone-600 */
-  --accent-primary: #BE123C;       /* Rich Royal Crimson */
-  --accent-soft: rgba(190, 18, 60, 0.08);
-  --accent-gold: #B45309;          /* Warm Honey Saffron (calibrated, readable) */
+  --accent-primary: #D97706;       /* Warm Saffron / Honey Gold */
+  --accent-soft: rgba(217, 119, 6, 0.10);
+  --accent-gold: #B45309;          /* Deep Amber Gold */
   --accent-gold-soft: rgba(180, 83, 9, 0.12);
   --status-live: #059669;          /* Botanical Emerald */
 }
