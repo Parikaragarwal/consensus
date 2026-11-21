@@ -1,0 +1,81 @@
+import React from 'react'
+import type { OptionAnalytics } from '../../types'
+
+export interface FullPictureBarProps {
+  options: OptionAnalytics[]
+  totalVotes: number
+}
+
+// 4 distinct signature hues cycling
+const SEGMENT_COLORS = [
+  '#D96B1E', // sunlit burnt amber
+  '#D49A2A', // warm ochre highlight
+  '#1E8E6E', // botanical emerald / sage
+  '#3B82F6', // slate blue
+  '#8B5CF6', // purple accent if >4 options
+  '#EC4899', // rose accent if >5 options
+]
+
+export const FullPictureBar: React.FC<FullPictureBarProps> = ({ options, totalVotes }) => {
+  if (totalVotes === 0 || options.length === 0) {
+    return (
+      <div className="w-full py-8 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+        No votes recorded yet.
+      </div>
+    )
+  }
+
+  return (
+    <div className="w-full flex flex-col gap-4">
+      {/* 4-hue segmented proportional bar */}
+      <div className="relative w-full h-7 rounded-xl overflow-hidden flex border" style={{ borderColor: 'var(--border-hairline)' }}>
+        {options.map((opt, i) => {
+          const pct = opt.percentage || 0
+          if (pct === 0) return null
+          const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length]
+          return (
+            <div
+              key={opt.option_id}
+              className="h-full relative group transition-all duration-300"
+              style={{
+                width: `${pct}%`,
+                backgroundColor: color,
+              }}
+              title={`${opt.text}: ${opt.votes} votes (${pct.toFixed(1)}%)`}
+            >
+              {/* Subtle divider */}
+              <div className="absolute top-0 right-0 bottom-0 w-[1px] bg-white/20" />
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Segment legend */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {options.map((opt, i) => {
+          const color = SEGMENT_COLORS[i % SEGMENT_COLORS.length]
+          return (
+            <div
+              key={opt.option_id}
+              className="flex items-center gap-2.5 p-2 rounded-lg"
+              style={{ background: 'var(--surface-elevated)' }}
+            >
+              <span
+                className="w-3 h-3 rounded-full shrink-0 shadow-sm"
+                style={{ backgroundColor: color }}
+              />
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="text-xs font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                  {opt.text}
+                </span>
+                <span className="text-[11px] tabular" style={{ color: 'var(--text-secondary)' }}>
+                  {opt.votes} ({opt.percentage.toFixed(1)}%)
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

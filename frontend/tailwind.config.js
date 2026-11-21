@@ -1,15 +1,38 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
+    './index.html',
+    './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
       colors: {
-        background: '#090d16',
-        card: '#0f172a',
-        border: '#1e293b',
+        'bg-base': 'var(--bg-base)',
+        'bg-veil': 'var(--bg-veil)',
+        'surface-card': 'var(--surface-card)',
+        'surface-elevated': 'var(--surface-elevated)',
+        'border-hairline': 'var(--border-hairline)',
+        'text-primary': 'var(--text-primary)',
+        'text-secondary': 'var(--text-secondary)',
+        'accent-primary': 'var(--accent-primary)',
+        'accent-soft': 'var(--accent-soft)',
+        'accent-gold': 'var(--accent-gold)',
+        'status-live': 'var(--status-live)',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      backdropBlur: {
+        xs: '2px',
+      },
+      keyframes: {
+        'pulse-ring': {
+          '0%': { transform: 'scale(0.8)', opacity: '1' },
+          '100%': { transform: 'scale(2)', opacity: '0' },
+        },
+      },
+      animation: {
+        'pulse-ring': 'pulse-ring 1.4s ease-out infinite',
       },
     },
   },
