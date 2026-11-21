@@ -31,7 +31,7 @@ export const VoteBanner: React.FC<VoteBannerProps> = ({
           <button
             onClick={onAction}
             className="text-xs font-semibold underline underline-offset-4 hover:opacity-80 transition-opacity"
-            style={{ color: 'var(--accent-primary)' }}
+            style={{ color: 'var(--accent-text, var(--accent-primary))' }}
           >
             {actionLabel}
           </button>

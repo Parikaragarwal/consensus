@@ -111,7 +111,7 @@ export default function CreatePoll() {
 
       <Card notched className="p-6 sm:p-8 flex flex-col gap-8">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-primary)' }}>
+          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
             Poll Creation Wizard
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>

@@ -122,7 +122,7 @@ export default function CreateSurvey() {
 
       <Card notched className="p-6 sm:p-8 flex flex-col gap-8">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-primary)' }}>
+          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
             Sequential Survey Builder
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>
@@ -188,7 +188,7 @@ export default function CreateSurvey() {
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: 'var(--accent-primary)' }}>
+                  <span className="text-xs font-bold flex items-center gap-1.5" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
                     <Layers size={13} />
                     Question {qIndex + 1}
                   </span>

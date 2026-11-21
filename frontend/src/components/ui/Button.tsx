@@ -21,7 +21,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       primary: {
         background: 'var(--accent-primary)',
         color: '#FFFFFF',
-        boxShadow: '0 2px 10px rgba(190, 18, 60, 0.28)',
+        fontWeight: '600',
+        textShadow: '0 1px 2px rgba(0, 0, 0, 0.32)',
+        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.16)',
+        letterSpacing: '0.01em',
       },
       secondary: {
         background: 'var(--surface-card)',

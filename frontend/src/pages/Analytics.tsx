@@ -152,7 +152,7 @@ export default function Analytics() {
       {/* "The Full Picture" Segmented Bar */}
       <Card notched className="p-6 sm:p-8 flex flex-col gap-6">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-primary)' }}>
+          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
             Synthesis
           </span>
           <h2 className="text-xl sm:text-2xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>
@@ -190,7 +190,7 @@ export default function Analytics() {
                   <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                     {opt.votes.toLocaleString()} votes
                   </span>
-                  <span className="font-bold text-sm" style={{ color: 'var(--accent-primary)' }}>
+                  <span className="font-bold text-sm" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
                     {opt.percentage.toFixed(1)}%
                   </span>
                 </div>

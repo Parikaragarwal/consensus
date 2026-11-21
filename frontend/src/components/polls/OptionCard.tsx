@@ -77,7 +77,7 @@ export const OptionCard: React.FC<OptionCardProps> = ({
           </span>
           <span
             className="text-sm font-bold tabular"
-            style={{ color: isSelected ? 'var(--accent-primary)' : 'var(--text-primary)' }}
+            style={{ color: isSelected ? 'var(--accent-text, var(--accent-primary))' : 'var(--text-primary)' }}
           >
             {percentage.toFixed(1)}%
           </span>

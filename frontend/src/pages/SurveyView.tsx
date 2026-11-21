@@ -119,7 +119,7 @@ export default function SurveyView() {
 
       {/* Survey Title & Header */}
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-primary)' }}>
+        <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
           Multi-Question Survey
         </span>
         <h1 className="text-2xl sm:text-3xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>

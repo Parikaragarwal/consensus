@@ -108,7 +108,7 @@ export default function Landing() {
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold w-fit tracking-wide"
             style={{
               background: 'var(--accent-soft)',
-              color: 'var(--accent-primary)',
+              color: 'var(--accent-text, var(--accent-primary))',
               border: '1px solid var(--border-hairline)',
             }}
           >
@@ -123,7 +123,7 @@ export default function Landing() {
             Where fragmented opinions assemble into{' '}
             <span
               className="italic font-serif decoration-amber-500/40 decoration-wavy underline"
-              style={{ color: 'var(--accent-primary)' }}
+              style={{ color: 'var(--accent-text, var(--accent-primary))' }}
             >
               consensus
             </span>
@@ -201,7 +201,7 @@ export default function Landing() {
                 <div className="flex flex-col">
                   <span
                     className="text-[11px] font-bold tracking-widest uppercase"
-                    style={{ color: 'var(--accent-primary)' }}
+                    style={{ color: 'var(--accent-text, var(--accent-primary))' }}
                   >
                     LIVE ROOM · 1,248 VOICES
                   </span>
@@ -231,7 +231,7 @@ export default function Landing() {
                           {isSelected && '✓ '}
                           {opt.text}
                         </span>
-                        <span className="font-bold tabular shrink-0" style={{ color: 'var(--accent-primary)' }}>
+                        <span className="font-bold tabular shrink-0" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
                           {opt.pct}%
                         </span>
                       </div>
@@ -263,7 +263,7 @@ export default function Landing() {
           ======================================================== */}
       <section className="flex flex-col gap-12">
         <div className="text-center max-w-3xl mx-auto flex flex-col gap-3">
-          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-primary)' }}>
+          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
             The Philosophy of the Mosaic
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
@@ -328,7 +328,7 @@ export default function Landing() {
       <section id="how-it-works" className="flex flex-col gap-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-6" style={{ borderColor: 'var(--border-hairline)' }}>
           <div>
-            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-primary)' }}>
+            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
               Engineering Precision
             </span>
             <h2 className="text-3xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>
@@ -422,7 +422,7 @@ export default function Landing() {
         <Card notched className="p-8 sm:p-10 flex flex-col gap-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6" style={{ borderColor: 'var(--border-hairline)' }}>
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-primary)' }}>
+              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
                 Interactive Deep Dive
               </span>
               <h3 className="text-2xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>
@@ -563,7 +563,7 @@ export default function Landing() {
       <section id="explore" className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-primary)' }}>
+            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
               Network Discovery
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>

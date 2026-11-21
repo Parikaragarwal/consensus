@@ -176,7 +176,7 @@ export default function Profile() {
                   </h4>
                   <div className="text-xs flex items-center gap-1.5 mt-0.5">
                     <span style={{ color: 'var(--text-secondary)' }}>Voted:</span>
-                    <strong style={{ color: 'var(--accent-primary)' }}>{item.option_text}</strong>
+                    <strong style={{ color: 'var(--accent-text, var(--accent-primary))' }}>{item.option_text}</strong>
                   </div>
                 </div>
 

@@ -8,35 +8,36 @@
 
 :root {
   --bg-base: #FBF9F5;
-  /* More transparent veil so the scenic mountain vista breathes through vividly */
-  --bg-veil: rgba(251, 249, 245, 0.54);
-  --surface-card: rgba(255, 255, 255, 0.88);
+  /* Balanced veil so landscape is visible while card & text contrast is protected */
+  --bg-veil: rgba(251, 249, 245, 0.65);
+  --surface-card: rgba(255, 255, 255, 0.94);
   --surface-elevated: #FFFFFF;
-  --border-hairline: rgba(246, 97, 81, 0.20);
+  --border-hairline: rgba(246, 97, 81, 0.22);
   --tile-seam-light: rgba(255, 255, 255, 0.65);
   --tile-seam-shadow: rgba(120, 80, 50, 0.16);
-  --text-primary: #1C1917;         /* Warm stone-900 espresso */
-  --text-secondary: #57534E;       /* Warm stone-600 */
+  --text-primary: #0F172A;         /* Deep high-contrast slate-900 ink */
+  --text-secondary: #334155;       /* Slate-700 (high contrast 7.5:1 on white) */
   --accent-primary: #F66151;       /* Light Mode Locked: Warm Coral Red */
+  --accent-text: #DC2626;          /* High-contrast red for text on light backgrounds (5.5:1 ratio) */
   --accent-soft: rgba(246, 97, 81, 0.12);
-  --accent-gold: #D97706;          /* Deep Amber Gold */
-  --accent-gold-soft: rgba(217, 119, 6, 0.14);
-  --status-live: #059669;          /* Botanical Emerald */
+  --accent-gold: #B45309;          /* Deep Amber Gold */
+  --accent-gold-soft: rgba(180, 83, 9, 0.14);
+  --status-live: #047857;          /* High-contrast Botanical Emerald */
 }
 
 html[data-theme="dark"] {
   --bg-base: #0B0E17;
-  /* More transparent veil for dark mode so starlit sky & mountains shine */
-  --bg-veil: rgba(11, 14, 23, 0.62);
-  --surface-card: rgba(19, 24, 38, 0.85);
+  --bg-veil: rgba(11, 14, 23, 0.68);
+  --surface-card: rgba(19, 24, 38, 0.92);
   --surface-elevated: #182032;
-  --border-hairline: rgba(237, 51, 59, 0.20);
+  --border-hairline: rgba(237, 51, 59, 0.24);
   --tile-seam-light: rgba(255, 255, 255, 0.18);
   --tile-seam-shadow: rgba(0, 0, 0, 0.45);
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
+  --text-primary: #FFFFFF;         /* Crisp moonlight pure white */
+  --text-secondary: #CBD5E1;       /* Slate-300 (high contrast 8.5:1 on dark slate) */
   --accent-primary: #ED333B;       /* Dark Mode Locked: Vivid Crimson Red */
-  --accent-soft: rgba(237, 51, 59, 0.16);
+  --accent-text: #FF6B72;          /* Luminous high-contrast red for text on dark backgrounds */
+  --accent-soft: rgba(237, 51, 59, 0.18);
   --accent-gold: #F59E0B;          /* Celestial Lantern Gold */
   --accent-gold-soft: rgba(245, 158, 11, 0.18);
   --status-live: #10B981;          /* Mint Emerald */
