@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { getPoll, castVote } from '../api/polls'
 import { usePollStream } from '../hooks/usePollStream'
 import { useAuth } from '../hooks/useAuth'
@@ -10,11 +10,24 @@ import { OptionCard } from '../components/polls/OptionCard'
 import { LiveStatusBadge } from '../components/polls/LiveStatusBadge'
 import { PollRulesBadges } from '../components/polls/PollRulesBadges'
 import { VoteBanner } from '../components/polls/VoteBanner'
-import { BarChart3, AlertCircle, Share2, ArrowLeft, Clock } from 'lucide-react'
+import { RoomSharePass } from '../components/polls/RoomSharePass'
+import { BarChart3, AlertCircle, QrCode, ArrowLeft, Clock } from 'lucide-react'
 import type { Poll } from '../types'
+
+// Distinct vibrant palette for interlocking mosaic pieces
+const MOSAIC_COLORS = [
+  '#F66151', // Consensus Rose/Coral
+  '#F59E0B', // Sunburst Amber
+  '#10B981', // Botanical Emerald
+  '#6366F1', // Indigo Slate
+  '#EC4899', // Crimson Orchid
+  '#06B6D4', // Deep Cyan
+  '#8B5CF6', // Purple Twilight
+]
 
 export default function PollView() {
   const { id } = useParams<{ id: string }>()
+  const [searchParams] = useSearchParams()
   const { user } = useAuth()
   const { toast } = useToast()
 
@@ -25,11 +38,12 @@ export default function PollView() {
   const [hasVoted, setHasVoted] = useState(false)
   const [cooldownSeconds, setCooldownSeconds] = useState<number | null>(null)
   const [voteMessage, setVoteMessage] = useState<string | null>(null)
+  const [isSharePassOpen, setIsSharePassOpen] = useState(false)
 
   // Live SSE stream
   const streamState = usePollStream(id || '')
 
-  // Initial fetch of full poll definition (including options metadata)
+  // Initial fetch of full poll definition
   useEffect(() => {
     if (!id) return
     let isMounted = true
@@ -54,6 +68,13 @@ export default function PollView() {
       isMounted = false
     }
   }, [id, toast])
+
+  // Open RoomSharePass if redirected from creation (?created=1)
+  useEffect(() => {
+    if (searchParams.get('created') === '1') {
+      setIsSharePassOpen(true)
+    }
+  }, [searchParams])
 
   // Merge stream tallies with initial poll metadata
   const poll = initialPoll
@@ -100,12 +121,13 @@ export default function PollView() {
             : `Vote recorded for: ${optionNames}`
         )
         toast('Vote confirmed!', 'success')
-      } catch (err: any) {
-        if (err.status === 429) {
+      } catch (err: unknown) {
+        const error = err as { status?: number; message?: string }
+        if (error.status === 429) {
           setCooldownSeconds(5)
           toast('Rate limit reached: Please wait 5 seconds before voting again.', 'error')
         } else {
-          toast(err.message || 'Failed to cast vote', 'error')
+          toast(error.message || 'Failed to cast vote', 'error')
         }
       } finally {
         setIsVoting(false)
@@ -114,24 +136,48 @@ export default function PollView() {
     [id, poll, isVoting, user, toast]
   )
 
-  const handleSelectOption = (optionId: string) => {
-    if (!poll || !poll.is_active || cooldownSeconds !== null) return
+  const handleSelectOption = useCallback(
+    (optionId: string) => {
+      if (!poll || !poll.is_active || cooldownSeconds !== null) return
 
-    if (poll.allow_multiple) {
-      const next = selectedOptions.includes(optionId)
-        ? selectedOptions.filter(o => o !== optionId)
-        : [...selectedOptions, optionId]
-      setSelectedOptions(next)
-    } else {
-      setSelectedOptions([optionId])
-      void handleVoteSubmit([optionId])
+      if (poll.allow_multiple) {
+        const next = selectedOptions.includes(optionId)
+          ? selectedOptions.filter(o => o !== optionId)
+          : [...selectedOptions, optionId]
+        setSelectedOptions(next)
+      } else {
+        setSelectedOptions([optionId])
+        void handleVoteSubmit([optionId])
+      }
+    },
+    [poll, cooldownSeconds, selectedOptions, handleVoteSubmit]
+  )
+
+  // Keyboard shortcut listener: 1-9 for voting options, Q for QR Pass
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if typing in an input or textarea
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+        return
+      }
+
+      if (e.key === 'q' || e.key === 'Q') {
+        setIsSharePassOpen(prev => !prev)
+        return
+      }
+
+      const digit = parseInt(e.key, 10)
+      if (!isNaN(digit) && digit >= 1 && digit <= 9 && poll && poll.options) {
+        const option = poll.options[digit - 1]
+        if (option) {
+          handleSelectOption(option.id)
+        }
+      }
     }
-  }
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href)
-    toast('Poll link copied to clipboard!', 'success')
-  }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [poll, handleSelectOption])
 
   if (loading) {
     return (
@@ -176,9 +222,16 @@ export default function PollView() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={handleCopyLink} title="Share poll link">
-            <Share2 size={13} />
-            Share
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setIsSharePassOpen(true)}
+            title="Open Room Share Pass (Hotkey: Q)"
+            className="gap-1.5"
+          >
+            <QrCode size={13} />
+            <span>QR · Share</span>
+            <kbd className="hidden sm:inline-block px-1 py-0.2 rounded text-[10px] font-mono border ml-1 opacity-75">Q</kbd>
           </Button>
 
           <Link to={`/polls/${id}/analytics`}>
@@ -190,110 +243,143 @@ export default function PollView() {
         </div>
       </div>
 
-      <Card notched className="p-6 sm:p-8 flex flex-col gap-6">
-        {/* Header section */}
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <LiveStatusBadge connected={streamState.connected} error={streamState.error} />
-            <PollRulesBadges
-              allowMultiple={poll.allow_multiple}
-              authRequired={poll.auth_required}
-              showVoters={poll.show_voters}
-              expiresAt={poll.expires_at}
-            />
+      <Card notched className="overflow-hidden p-0 flex flex-col border shadow-xl">
+        {/* ========================================================
+            INTERLOCKING MOSAIC QUORUM STRIP (Top 6px Proportional Bar)
+            Separated by notched / angled puzzle seams
+            ======================================================== */}
+        <div className="w-full h-1.5 bg-black/10 dark:bg-white/5 flex overflow-hidden relative">
+          {totalVotes === 0 ? (
+            <div className="w-full h-full opacity-30 bg-gradient-to-r from-rose-500/20 via-amber-500/20 to-rose-500/20 animate-pulse" />
+          ) : (
+            poll.options.map((option, idx) => {
+              const count = (poll.tallies && poll.tallies[option.id]) || 0
+              const percentage = (count / totalVotes) * 100
+              if (percentage <= 0) return null
+
+              return (
+                <div
+                  key={option.id}
+                  className="h-full relative transition-all duration-300"
+                  style={{
+                    width: `${percentage}%`,
+                    background: MOSAIC_COLORS[idx % MOSAIC_COLORS.length],
+                  }}
+                  title={`${option.text}: ${percentage.toFixed(1)}%`}
+                >
+                  {/* Angled notch seam divider */}
+                  <div className="absolute right-0 top-0 bottom-0 w-[1.5px] bg-white/40 dark:bg-black/40 rotate-12" />
+                </div>
+              )
+            })
+          )}
+        </div>
+
+        {/* Card Body */}
+        <div className="p-6 sm:p-8 flex flex-col gap-6">
+          {/* Header section */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <LiveStatusBadge connected={streamState.connected} error={streamState.error} />
+              <PollRulesBadges
+                allowMultiple={poll.allow_multiple}
+                authRequired={poll.auth_required}
+                showVoters={poll.show_voters}
+                expiresAt={poll.expires_at}
+              />
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1" style={{ color: 'var(--text-primary)' }}>
+              {poll.title}
+            </h1>
+
+            {poll.description && (
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {poll.description}
+              </p>
+            )}
+
+            <div className="flex items-center justify-between text-xs font-semibold tabular pt-2 border-t" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}>
+              <span>
+                Total Voices: <strong style={{ color: 'var(--text-primary)' }}>{totalVotes.toLocaleString()}</strong>
+              </span>
+              <span className="text-[11px] font-normal" style={{ color: 'var(--text-secondary)' }}>
+                Press keys <kbd className="px-1 py-0.2 rounded border font-mono">1</kbd>–<kbd className="px-1 py-0.2 rounded border font-mono">{Math.min(9, poll.options.length)}</kbd> to quick-vote
+              </span>
+            </div>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1" style={{ color: 'var(--text-primary)' }}>
-            {poll.title}
-          </h1>
-
-          {poll.description && (
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              {poll.description}
-            </p>
+          {/* Cooldown notification if 429 */}
+          {cooldownSeconds !== null && (
+            <div
+              className="p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium animate-pulse"
+              style={{
+                background: 'rgba(217, 107, 30, 0.10)',
+                borderColor: 'var(--accent-primary)',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              <Clock size={14} />
+              <span>Rate limiter active: Wait {cooldownSeconds}s before swapping votes.</span>
+            </div>
           )}
 
-          <div className="flex items-center gap-4 text-xs font-semibold tabular pt-1 border-t" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}>
-            <span>
-              Total Votes: <strong style={{ color: 'var(--text-primary)' }}>{totalVotes.toLocaleString()}</strong>
-            </span>
-            {!poll.is_active && (
-              <span className="text-amber-500 font-bold uppercase tracking-wider">
-                ● Voting Closed
-              </span>
-            )}
+          {/* Magnetic Notch Options List */}
+          <div className="flex flex-col gap-3">
+            {poll.options.map((option, idx) => {
+              const count = (poll.tallies && poll.tallies[option.id]) || 0
+              const percentage = totalVotes > 0 ? (count / totalVotes) * 100 : 0
+              const isSelected = selectedOptions.includes(option.id)
+
+              return (
+                <OptionCard
+                  key={option.id}
+                  option={option}
+                  isSelected={isSelected}
+                  onSelect={() => handleSelectOption(option.id)}
+                  percentage={percentage}
+                  voteCount={count}
+                  totalVotes={totalVotes}
+                  disabled={!poll.is_active || isVoting || cooldownSeconds !== null}
+                  isMultiple={poll.allow_multiple}
+                  index={idx}
+                />
+              )
+            })}
           </div>
-        </div>
 
-        {/* Cooldown notification if 429 */}
-        {cooldownSeconds !== null && (
-          <div
-            className="p-3 rounded-xl border flex items-center gap-2.5 text-xs font-medium animate-pulse"
-            style={{
-              background: 'rgba(217, 107, 30, 0.10)',
-              borderColor: 'var(--accent-primary)',
-              color: 'var(--accent-primary)',
-            }}
-          >
-            <Clock size={14} />
-            <span>Rate limiter active: Wait {cooldownSeconds}s before swapping votes.</span>
-          </div>
-        )}
+          {/* Multi-vote submit button */}
+          {poll.allow_multiple && poll.is_active && (
+            <div className="flex items-center justify-end pt-2">
+              <Button
+                size="md"
+                disabled={selectedOptions.length === 0 || isVoting || cooldownSeconds !== null}
+                isLoading={isVoting}
+                onClick={() => handleVoteSubmit(selectedOptions)}
+              >
+                Submit Selection ({selectedOptions.length})
+              </Button>
+            </div>
+          )}
 
-        {/* Options list */}
-        <div className="flex flex-col gap-3">
-          {poll.options.map(option => {
-            const count = (poll.tallies && poll.tallies[option.id]) || 0
-            const percentage = totalVotes > 0 ? (count / totalVotes) * 100 : 0
-            const isSelected = selectedOptions.includes(option.id)
-
-            return (
-              <OptionCard
-                key={option.id}
-                option={option}
-                isSelected={isSelected}
-                onSelect={() => handleSelectOption(option.id)}
-                percentage={percentage}
-                voteCount={count}
-                totalVotes={totalVotes}
-                disabled={!poll.is_active || isVoting || cooldownSeconds !== null}
-                isMultiple={poll.allow_multiple}
-              />
-            )
-          })}
-        </div>
-
-        {/* Multi-vote submit button */}
-        {poll.allow_multiple && poll.is_active && (
-          <div className="flex items-center justify-end pt-2">
-            <Button
-              size="md"
-              disabled={selectedOptions.length === 0 || isVoting || cooldownSeconds !== null}
-              isLoading={isVoting}
-              onClick={() => handleVoteSubmit(selectedOptions)}
+          {/* Auth prompt if required and not logged in */}
+          {poll.auth_required && !user && (
+            <div
+              className="p-4 rounded-xl border text-center flex flex-col items-center gap-3"
+              style={{
+                background: 'var(--surface-elevated)',
+                borderColor: 'var(--border-hairline)',
+              }}
             >
-              Submit Selection ({selectedOptions.length})
-            </Button>
-          </div>
-        )}
-
-        {/* Auth prompt if required and not logged in */}
-        {poll.auth_required && !user && (
-          <div
-            className="p-4 rounded-xl border text-center flex flex-col items-center gap-3"
-            style={{
-              background: 'var(--surface-elevated)',
-              borderColor: 'var(--border-hairline)',
-            }}
-          >
-            <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-              This poll requires authentication to verify unique voter identity.
-            </span>
-            <Link to="/login">
-              <Button size="sm">Sign In to Cast Vote</Button>
-            </Link>
-          </div>
-        )}
+              <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                This poll requires authentication to verify unique voter identity.
+              </span>
+              <Link to="/login">
+                <Button size="sm">Sign In to Cast Vote</Button>
+              </Link>
+            </div>
+          )}
+        </div>
       </Card>
 
       {/* Bottom Vote Confirmation Banner */}
@@ -306,6 +392,15 @@ export default function PollView() {
           }}
         />
       )}
+
+      {/* Branded Room Share Pass Modal */}
+      <RoomSharePass
+        pollId={poll.id}
+        pollTitle={poll.title}
+        totalVotes={totalVotes}
+        isOpen={isSharePassOpen}
+        onClose={() => setIsSharePassOpen(false)}
+      />
     </div>
   )
 }

@@ -130,7 +130,7 @@ export default function Landing() {
             .
           </h1>
 
-          <p className="text-base sm:text-lg max-w-2xl leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-base sm:text-lg max-w-2xl leading-relaxed text-slate-700 dark:text-slate-200" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.35)' }}>
             The high-concurrency polling engine engineered for atomic speed, native 60fps SSE streaming, and zero layout thrash. Like a sunlit jigsaw puzzle, every individual voice locks into place the split-second it is cast.
           </p>
 
@@ -270,7 +270,7 @@ export default function Landing() {
             Every opinion is a piece. Together, the full picture.
           </h2>
           <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            In traditional polling, votes are mere tally tallies buried in databases. In Consensus, every perspective is an interlocking piece that fits directly into a live, observable mosaic.
+            In traditional polling, votes are mere tallies buried in databases. In Consensus, every perspective is an interlocking piece that fits directly into a live, observable mosaic.
           </p>
         </div>
 

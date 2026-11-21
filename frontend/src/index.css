@@ -27,7 +27,8 @@
 
 html[data-theme="dark"] {
   --bg-base: #0B0E17;
-  --bg-veil: rgba(11, 14, 23, 0.68);
+  /* Deepened by ~8% with top-left radial shield to guarantee hero text contrast over starlit mist */
+  --bg-veil: radial-gradient(circle at 18% 22%, rgba(11, 14, 23, 0.88) 0%, rgba(11, 14, 23, 0.76) 100%);
   --surface-card: rgba(19, 24, 38, 0.92);
   --surface-elevated: #182032;
   --border-hairline: rgba(237, 51, 59, 0.24);
@@ -175,7 +176,19 @@ html[data-theme="dark"] .puzzle-tile {
   stroke-linejoin: round;
 }
 
-/* Drifting interactive puzzle pieces */
+/* Unfinished Corner Effect on Landing Page (Glides flush into place when window.scrollY > 30) */
+.unfinished-corner-tile {
+  transform: translate3d(14px, 12px, 0) rotate(4deg) !important;
+  z-index: 5;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] .unfinished-corner-tile {
+  transform: rotateY(180deg) translate3d(14px, 12px, 0) rotateZ(4deg) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Drifting interactive die-cut puzzle pieces */
 .drift-piece {
   position: absolute;
   pointer-events: auto;
@@ -186,12 +199,26 @@ html[data-theme="dark"] .puzzle-tile {
 }
 
 .drift-piece:hover {
-  transform: rotate(360deg) scale(1.35) !important;
-  filter: drop-shadow(0 6px 20px rgba(246, 97, 81, 0.5));
+  transform: scale(1.15) !important;
+  filter: drop-shadow(0 4px 14px rgba(246, 97, 81, 0.55));
 }
 
 html[data-theme="dark"] .drift-piece:hover {
-  filter: drop-shadow(0 6px 22px rgba(237, 51, 59, 0.7));
+  filter: drop-shadow(0 4px 18px rgba(237, 51, 59, 0.75));
+}
+
+/* Magnetic Notch Ballot & Quorum Option Card */
+.magnetic-option-card {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, background 0.18s ease;
+}
+
+.magnetic-option-card:hover {
+  transform: translateX(4px);
+}
+
+.magnetic-option-card.is-selected {
+  transform: translateX(6px);
+  box-shadow: 0 4px 18px var(--accent-soft);
 }
 
 .drift-1 {
