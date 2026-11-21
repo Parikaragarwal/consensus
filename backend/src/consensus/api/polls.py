@@ -317,13 +317,17 @@ async def update_poll(
         poll.description = payload.description.strip() or None
     if payload.is_active is not None:
         poll.is_active = payload.is_active
-    if payload.allow_multiple is not None:
-        poll.allow_multiple = payload.allow_multiple
     if payload.auth_required is not None:
         poll.auth_required = payload.auth_required
     if payload.show_voters is not None:
         poll.show_voters = payload.show_voters
-    if payload.expires_at is not None:
+    if payload.clear_starts_at:
+        poll.starts_at = None
+    elif payload.starts_at is not None:
+        poll.starts_at = payload.starts_at
+    if payload.clear_expires_at:
+        poll.expires_at = None
+    elif payload.expires_at is not None:
         poll.expires_at = payload.expires_at
 
     await db.commit()

@@ -12,6 +12,7 @@ import PollView from './pages/PollView'
 import Analytics from './pages/Analytics'
 import SurveyView from './pages/SurveyView'
 import Profile from './pages/Profile'
+import PollManage from './pages/PollManage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth()
@@ -57,6 +58,22 @@ export default function App() {
                 }
               />
               <Route path="/polls/:id" element={<PollView />} />
+              <Route
+                path="/polls/:id/manage"
+                element={
+                  <ProtectedRoute>
+                    <PollManage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/polls/:id/edit"
+                element={
+                  <ProtectedRoute>
+                    <PollManage />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/polls/:id/analytics" element={<Analytics />} />
               <Route path="/surveys/:id" element={<SurveyView />} />
               <Route

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom'
+import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { getPoll, castVote } from '../api/polls'
 import { usePollStream } from '../hooks/usePollStream'
 import { useAuth } from '../hooks/useAuth'
@@ -11,7 +11,6 @@ import { LiveStatusBadge } from '../components/polls/LiveStatusBadge'
 import { PollRulesBadges } from '../components/polls/PollRulesBadges'
 import { VoteBanner } from '../components/polls/VoteBanner'
 import { RoomSharePass } from '../components/polls/RoomSharePass'
-import { PollSettingsModal } from '../components/polls/PollSettingsModal'
 import { BarChart3, AlertCircle, QrCode, ArrowLeft, Clock, Settings } from 'lucide-react'
 import type { Poll } from '../types'
 
@@ -29,7 +28,6 @@ const MOSAIC_COLORS = [
 export default function PollView() {
   const { id } = useParams<{ id: string }>()
   const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
   const { user } = useAuth()
   const { toast } = useToast()
 
@@ -41,7 +39,6 @@ export default function PollView() {
   const [cooldownSeconds, setCooldownSeconds] = useState<number | null>(null)
   const [voteMessage, setVoteMessage] = useState<string | null>(null)
   const [isSharePassOpen, setIsSharePassOpen] = useState(false)
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
   // Live SSE stream
   const streamState = usePollStream(id || '')
@@ -227,16 +224,17 @@ export default function PollView() {
         <div className="flex items-center gap-2">
           {/* Host Control Panel Button for Room Creator */}
           {user && poll.creator_id === user.id && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setIsSettingsOpen(true)}
-              title="Host Controls & Settings"
-              className="gap-1.5 border-rose-500/40 text-rose-500 hover:bg-rose-500/10 font-semibold text-xs"
-            >
-              <Settings size={13} />
-              <span>Host Controls</span>
-            </Button>
+            <Link to={`/polls/${id}/manage`}>
+              <Button
+                variant="secondary"
+                size="sm"
+                title="Host Controls & Flight Deck"
+                className="gap-1.5 border-rose-500/40 text-rose-500 hover:bg-rose-500/10 font-semibold text-xs"
+              >
+                <Settings size={13} />
+                <span>Host Controls</span>
+              </Button>
+            </Link>
           )}
 
           <Button
@@ -418,17 +416,6 @@ export default function PollView() {
         isOpen={isSharePassOpen}
         onClose={() => setIsSharePassOpen(false)}
       />
-
-      {/* Host Control Panel Modal */}
-      {isSettingsOpen && (
-        <PollSettingsModal
-          poll={poll}
-          isOpen={isSettingsOpen}
-          onClose={() => setIsSettingsOpen(false)}
-          onUpdated={updated => setInitialPoll(updated)}
-          onDeleted={() => navigate('/profile')}
-        />
-      )}
     </div>
   )
 }

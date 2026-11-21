@@ -54,10 +54,12 @@ class PollUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=255, description="Updated poll title")
     description: Optional[str] = Field(None, description="Updated description")
     is_active: Optional[bool] = Field(None, description="Open/close voting")
-    allow_multiple: Optional[bool] = Field(None, description="Allow multi-choice")
     auth_required: Optional[bool] = Field(None, description="Require sign-in")
     show_voters: Optional[bool] = Field(None, description="Public voter audit trail")
-    expires_at: Optional[datetime] = Field(None, description="Updated expiration timestamp")
+    starts_at: Optional[datetime] = Field(None, description="Updated start timestamp (UTC)")
+    expires_at: Optional[datetime] = Field(None, description="Updated expiration timestamp (UTC)")
+    clear_starts_at: Optional[bool] = Field(False, description="Clear start timestamp")
+    clear_expires_at: Optional[bool] = Field(False, description="Clear expiration timestamp")
 
 
 class PollResponse(BaseModel):

@@ -40,10 +40,12 @@ export async function updatePoll(
     title: string
     description?: string
     is_active: boolean
-    allow_multiple: boolean
     auth_required: boolean
     show_voters: boolean
+    starts_at?: string
     expires_at?: string
+    clear_starts_at?: boolean
+    clear_expires_at?: boolean
   }>
 ): Promise<Poll> {
   return apiFetch<Poll>(`/api/v1/polls/${pollId}`, {

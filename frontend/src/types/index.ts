@@ -2,6 +2,7 @@ export interface PollOption {
   id: string
   text: string
   position: number
+  vote_count?: number
 }
 
 export interface Poll {

@@ -7,7 +7,6 @@ import { useToast } from '../components/ui/ToastContext'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
-import { PollSettingsModal } from '../components/polls/PollSettingsModal'
 import {
   Shield,
   Clock,
@@ -48,7 +47,6 @@ export default function Profile() {
   const [createdPolls, setCreatedPolls] = useState<Poll[]>([])
   const [history, setHistory] = useState<VoteHistory[]>([])
   const [loading, setLoading] = useState(true)
-  const [selectedPollForEdit, setSelectedPollForEdit] = useState<Poll | null>(null)
 
   useEffect(() => {
     let isMounted = true
@@ -84,14 +82,6 @@ export default function Profile() {
       default:
         return <Shield size={14} className="text-amber-500" />
     }
-  }
-
-  const handlePollUpdated = (updated: Poll) => {
-    setCreatedPolls(prev => prev.map(p => (p.id === updated.id ? updated : p)))
-  }
-
-  const handlePollDeleted = (deletedId: string) => {
-    setCreatedPolls(prev => prev.filter(p => p.id !== deletedId))
   }
 
   return (
@@ -250,16 +240,17 @@ export default function Profile() {
 
                       {/* Action Buttons */}
                       <div className="flex items-center gap-2 shrink-0">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setSelectedPollForEdit(poll)}
-                          className="gap-1 text-xs border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
-                          title="Open Host Settings & Controls"
-                        >
-                          <Settings size={13} />
-                          <span>Host Controls</span>
-                        </Button>
+                        <Link to={`/polls/${poll.id}/manage`}>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="gap-1 text-xs border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
+                            title="Open Host Settings & Cockpit"
+                          >
+                            <Settings size={13} />
+                            <span>Host Controls</span>
+                          </Button>
+                        </Link>
 
                         <Link to={`/polls/${poll.id}/analytics`}>
                           <Button variant="secondary" size="sm" className="gap-1 text-xs" title="View Analytics">
@@ -341,20 +332,6 @@ export default function Profile() {
           </div>
         )}
       </div>
-
-      {/* Host Control Panel Modal (triggered by "Host Controls" buttons) */}
-      {selectedPollForEdit && (
-        <PollSettingsModal
-          poll={selectedPollForEdit}
-          isOpen={Boolean(selectedPollForEdit)}
-          onClose={() => setSelectedPollForEdit(null)}
-          onUpdated={handlePollUpdated}
-          onDeleted={() => {
-            handlePollDeleted(selectedPollForEdit.id)
-            setSelectedPollForEdit(null)
-          }}
-        />
-      )}
     </div>
   )
 }
