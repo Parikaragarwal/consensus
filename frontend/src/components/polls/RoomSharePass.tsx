@@ -100,18 +100,13 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
         />
         {/* Center Excavated Logo Pill */}
         <div
-          className="absolute inset-0 m-auto w-10 h-10 rounded-xl flex items-center justify-center shadow-md border"
+          className="absolute inset-0 m-auto w-10 h-10 rounded-xl flex items-center justify-center shadow-md border overflow-hidden p-1"
           style={{
-            background: 'var(--surface-elevated, #FFFFFF)',
-            borderColor: 'rgba(246, 97, 81, 0.4)',
+            background: '#FFFFFF',
+            borderColor: 'rgba(59, 130, 246, 0.4)',
           }}
         >
-          <div
-            className="w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs"
-            style={{ background: 'var(--accent-primary)', color: '#FFFFFF' }}
-          >
-            C
-          </div>
+          <img src="/logo.png" alt="Consensus" className="w-full h-full object-contain" />
         </div>
 
         {/* Locked Frost Overlay for Preflight Mode */}
@@ -208,12 +203,11 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
         {/* Top Bar */}
         <div className="w-full max-w-5xl flex items-center justify-between border-b pb-6" style={{ borderColor: 'var(--border-hairline)' }}>
           <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-base shadow"
-              style={{ background: 'var(--accent-primary)', color: '#FFFFFF' }}
-            >
-              C
-            </div>
+            <img
+              src="/logo.png"
+              alt="Consensus"
+              className="w-10 h-10 object-contain shadow rounded-xl p-0.5 bg-white"
+            />
             <div>
               <span className="text-xs uppercase font-bold tracking-widest" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
                 Consensus Projector View

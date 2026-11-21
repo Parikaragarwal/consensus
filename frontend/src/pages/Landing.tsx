@@ -683,8 +683,8 @@ export default function Landing() {
         className="pt-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
         style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
       >
-        <div className="flex items-center gap-2">
-          <Puzzle size={16} className="text-indigo-600 dark:text-indigo-400" />
+        <div className="flex items-center gap-2.5">
+          <img src="/logo.png" alt="Consensus" className="w-5 h-5 object-contain" />
           <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>Consensus Engine</span>
           <span>· High-Concurrency Real-Time Polling Platform</span>
         </div>

@@ -5,17 +5,6 @@ import { clsx } from 'clsx'
 import { useAuth } from '../../hooks/useAuth'
 import { toggleTheme } from './PuzzleBackdrop'
 
-function PuzzleIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M6 3h5v2.5a1.5 1.5 0 003 0V3h5v5h-2.5a1.5 1.5 0 000 3H19v5h-5v-2.5a1.5 1.5 0 00-3 0V16H6v-5h2.5a1.5 1.5 0 000-3H6V3z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
 export default function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -59,13 +48,15 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2 font-bold text-xl"
+          className="flex items-center gap-2.5 font-bold text-xl tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
-          <span style={{ color: 'var(--accent-primary)' }}>
-            <PuzzleIcon />
-          </span>
-          <span>Consensus</span>
+          <img
+            src="/logo.png"
+            alt="Consensus"
+            className="w-8 h-8 object-contain transition-transform hover:scale-105"
+          />
+          <span className="font-extrabold tracking-tight">Consensus</span>
         </Link>
 
         {/* Right side */}
