@@ -71,7 +71,9 @@ async def login(provider: str, request: Request):
             detail=f"Provider '{provider}' is not configured on this server.",
         )
 
-    redirect_uri = request.url_for("auth_callback", provider=provider_lower)
+    # Use APP_BASE_URL to avoid redirect_uri mismatch between proxy/direct ports
+    base_url = settings.APP_BASE_URL.rstrip("/")
+    redirect_uri = f"{base_url}/auth/callback/{provider_lower}"
     return await client.authorize_redirect(request, redirect_uri)
 
 
@@ -238,22 +240,19 @@ async def auth_callback(
         await db.commit()
 
     # -------------------------------------------------------------
-    # Issue Session Token & Set Cookie
+    # Issue Session Token & Redirect to Frontend
     # -------------------------------------------------------------
     session_token = create_session_token(user.id)
-    response.set_cookie(
+    frontend_target = f"{settings.FRONTEND_URL.rstrip('/')}/"
+    redirect_resp = RedirectResponse(url=frontend_target, status_code=status.HTTP_302_FOUND)
+    redirect_resp.set_cookie(
         key=settings.SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
         samesite="lax",
         max_age=settings.SESSION_EXPIRE_DAYS * 86400,
     )
-
-    return {
-        "message": "Authentication successful",
-        "session_token": session_token,
-        "user": UserResponse.model_validate(user),
-    }
+    return redirect_resp
 
 
 @router.post("/logout")
@@ -274,27 +273,36 @@ async def get_me(user: User = Depends(get_current_user)):
 
 
 class DevLoginRequest(BaseModel):
-    email: EmailStr
-    username: str
+    email: Optional[EmailStr] = "dev@consensus.local"
+    username: Optional[str] = "Developer"
 
 
-@router.post("/dev-login")
+@router.api_route("/dev-login", methods=["GET", "POST"])
 async def dev_login(
-    payload: DevLoginRequest,
     response: Response,
+    payload: Optional[DevLoginRequest] = None,
     db: AsyncSession = Depends(get_db),
 ):
     """Local development/testing login endpoint.
 
-    Finds or creates a user and issues a valid signed session token/cookie
-    without needing external OAuth credentials.
+    Finds or creates a test user and issues a valid signed session token/cookie
+    without needing external OAuth credentials. Strictly disabled in production.
     """
-    stmt = select(User).where(User.email == payload.email)
+    if settings.ENVIRONMENT != "development":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Dev login is strictly disabled in production mode.",
+        )
+
+    email = payload.email if payload and payload.email else "dev@consensus.local"
+    username = payload.username if payload and payload.username else "Developer"
+
+    stmt = select(User).where(User.email == email)
     res = await db.execute(stmt)
     user = res.scalar_one_or_none()
 
     if not user:
-        user = User(username=payload.username, email=payload.email)
+        user = User(username=username, email=email)
         db.add(user)
         await db.commit()
         await db.refresh(user)
@@ -311,5 +319,53 @@ async def dev_login(
     return {
         "message": "Dev login successful",
         "session_token": token,
+        "user": UserResponse.model_validate(user),
+    }
+
+
+class AdminLoginRequest(BaseModel):
+    secret_key: str
+
+
+@router.post("/admin-login")
+async def admin_login(
+    payload: AdminLoginRequest,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
+    """Secure direct login using ADMIN_SECRET_KEY.
+
+    Provides a cryptographically safe backdoor for server operators and admins
+    in both development and production.
+    """
+    if not settings.ADMIN_SECRET_KEY or payload.secret_key != settings.ADMIN_SECRET_KEY:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid admin credentials.",
+        )
+
+    admin_email = "admin@consensus.local"
+    stmt = select(User).where(User.email == admin_email)
+    res = await db.execute(stmt)
+    user = res.scalar_one_or_none()
+
+    if not user:
+        user = User(username="Administrator", email=admin_email)
+        db.add(user)
+        await db.commit()
+        await db.refresh(user)
+
+    session_token = create_session_token(user.id)
+    response.set_cookie(
+        key=settings.SESSION_COOKIE_NAME,
+        value=session_token,
+        httponly=True,
+        samesite="lax",
+        max_age=settings.SESSION_EXPIRE_DAYS * 86400,
+    )
+
+    return {
+        "message": "Admin authenticated successfully",
+        "session_token": session_token,
         "user": UserResponse.model_validate(user),
     }

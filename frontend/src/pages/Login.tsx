@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { Shield, ArrowLeft, KeyRound } from 'lucide-react'
+import { Input } from '../components/ui/Input'
+import { Shield, ArrowLeft, KeyRound, Lock, ChevronDown, ChevronUp } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 function GoogleIcon() {
@@ -28,6 +29,12 @@ export default function Login() {
   const navigate = useNavigate()
   const { refresh } = useAuth()
   const [isDevLoggingIn, setIsDevLoggingIn] = useState(false)
+  const [showAdminPanel, setShowAdminPanel] = useState(false)
+  const [adminKey, setAdminKey] = useState('')
+  const [isAdminLoggingIn, setIsAdminLoggingIn] = useState(false)
+  const [adminError, setAdminError] = useState('')
+
+  const isDevMode = (import.meta.env.VITE_APP_ENV ?? 'development') === 'development'
 
   const handleDevLogin = async () => {
     setIsDevLoggingIn(true)
@@ -41,6 +48,33 @@ export default function Login() {
       console.error('Dev login failed', err)
     } finally {
       setIsDevLoggingIn(false)
+    }
+  }
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!adminKey.trim()) return
+
+    setIsAdminLoggingIn(true)
+    setAdminError('')
+    try {
+      const res = await fetch('/auth/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ secret_key: adminKey.trim() }),
+        credentials: 'include',
+      })
+      if (res.ok) {
+        await refresh()
+        navigate('/')
+      } else {
+        const data = await res.json().catch(() => ({}))
+        setAdminError(data.detail || 'Invalid secret key')
+      }
+    } catch {
+      setAdminError('Network error authenticating admin')
+    } finally {
+      setIsAdminLoggingIn(false)
     }
   }
 
@@ -92,28 +126,72 @@ export default function Login() {
             </a>
           </div>
 
-          {/* Dev Quick Login */}
-          <div className="border-t pt-4 flex flex-col gap-3" style={{ borderColor: 'var(--border-hairline)' }}>
-            <span className="text-[11px] uppercase tracking-wider text-center font-semibold" style={{ color: 'var(--text-secondary)' }}>
-              Development Sandbox
-            </span>
-            <Button
-              variant="primary"
-              size="sm"
-              isLoading={isDevLoggingIn}
-              onClick={handleDevLogin}
-              className="w-full gap-2"
+          {/* Dev Quick Login (Only visible in development) */}
+          {isDevMode && (
+            <div className="border-t pt-4 flex flex-col gap-3" style={{ borderColor: 'var(--border-hairline)' }}>
+              <span className="text-[11px] uppercase tracking-wider text-center font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                Development Sandbox
+              </span>
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={isDevLoggingIn}
+                onClick={handleDevLogin}
+                className="w-full gap-2"
+              >
+                <KeyRound size={14} />
+                Quick Dev Login (Localhost Cookie)
+              </Button>
+            </div>
+          )}
+
+          {/* Discreet Operator/Admin Key Panel */}
+          <div className="border-t pt-3 flex flex-col gap-2" style={{ borderColor: 'var(--border-hairline)' }}>
+            <button
+              type="button"
+              onClick={() => setShowAdminPanel(!showAdminPanel)}
+              className="flex items-center justify-between text-[11px] text-left opacity-75 hover:opacity-100 transition-opacity py-1 px-1 rounded"
+              style={{ color: 'var(--text-secondary)' }}
             >
-              <KeyRound size={14} />
-              Quick Dev Login (Localhost Cookie)
-            </Button>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Lock size={12} />
+                Operator Key Access
+              </span>
+              {showAdminPanel ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
+
+            {showAdminPanel && (
+              <form onSubmit={handleAdminLogin} className="flex flex-col gap-2.5 pt-1">
+                <p className="text-[11px] leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                  Enter the secure <code className="px-1 py-0.5 rounded text-[10px]" style={{ background: 'var(--surface-sunken)' }}>ADMIN_SECRET_KEY</code> configured in your server environment.
+                </p>
+                <Input
+                  type="password"
+                  placeholder="Paste admin secret key..."
+                  value={adminKey}
+                  onChange={(e) => setAdminKey(e.target.value)}
+                  error={adminError}
+                  className="text-xs font-mono"
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  isLoading={isAdminLoggingIn}
+                  disabled={!adminKey.trim()}
+                  className="w-full"
+                >
+                  Verify Key & Sign In
+                </Button>
+              </form>
+            )}
           </div>
 
           <div className="rounded-xl p-3.5 border text-xs leading-relaxed" style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}>
             <span className="font-semibold block mb-0.5" style={{ color: 'var(--text-primary)' }}>
               Anonymous voting is always supported
             </span>
-            Polls marked with "Guest Voting Allowed" do not require authentication. You only need to sign in to create rooms or view your personal profile.
+            Polls marked with &quot;Guest Voting Allowed&quot; do not require authentication. You only need to sign in to create rooms or view your personal profile.
           </div>
         </Card>
       </div>

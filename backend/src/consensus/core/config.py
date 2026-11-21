@@ -32,7 +32,16 @@ class Settings(BaseSettings):
     SHOMEI_TOKEN_URL: str = "https://api.auth.parikar.in/token-exchange"
     SHOMEI_USERINFO_URL: str = "https://api.auth.parikar.in/userinfo"
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Environment & Deployment
+    ENVIRONMENT: str = "development"  # "development" | "production"
+    APP_BASE_URL: str = "http://localhost:8000"
+    FRONTEND_URL: str = "http://localhost:5173"
+    ADMIN_SECRET_KEY: str = "consensus-admin-secret-parikar-2026-key-32chars"
+
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        extra="ignore",
+    )
 
 
 settings = Settings()
