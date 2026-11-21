@@ -148,22 +148,22 @@ export default function CreatePoll() {
       <form onSubmit={handleSubmit}>
         {/* ========================================================
             DESKTOP 3-BAY FLIGHT DECK GRID
-            lg:grid-cols-[280px_minmax(0,1fr)_320px]
+            lg:grid-cols-[340px_minmax(0,1fr)_330px]
             ======================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)_330px] gap-6 items-start">
 
           {/* ======================================================
               LEFT WING: Governance & Telemetry Panel (Sticky Console)
               ====================================================== */}
           <div className="lg:sticky lg:top-24 flex flex-col gap-4">
-            <Card notched className="p-5 flex flex-col gap-5 border shadow-md">
-              <div className="flex items-center gap-2 border-b pb-3" style={{ borderColor: 'var(--border-hairline)' }}>
-                <Cpu size={16} style={{ color: 'var(--accent-text, var(--accent-primary))' }} />
+            <Card notched className="p-6 flex flex-col gap-5 border shadow-md">
+              <div className="flex items-center gap-2.5 border-b pb-3.5" style={{ borderColor: 'var(--border-hairline)' }}>
+                <Cpu size={18} style={{ color: 'var(--accent-text, var(--accent-primary))' }} />
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
                     Governance Engine
                   </h3>
-                  <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                     Telemetry & Access Policies
                   </span>
                 </div>
@@ -171,22 +171,22 @@ export default function CreatePoll() {
 
               {/* Engine Mode Readout */}
               <div
-                className="p-3 rounded-xl border flex flex-col gap-2 text-xs"
+                className="p-3.5 rounded-xl border flex flex-col gap-2.5 text-xs"
                 style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="text-[11px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-secondary)' }}>
                     Active Ingestion
                   </span>
-                  <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                     Redis Atomic
                   </span>
                 </div>
-                <div className="font-semibold text-xs leading-snug" style={{ color: 'var(--text-primary)' }}>
+                <div className="font-semibold text-sm leading-snug" style={{ color: 'var(--text-primary)' }}>
                   {engineMode}
                 </div>
-                <div className="text-[11px] font-mono leading-tight opacity-75" style={{ color: 'var(--text-secondary)' }}>
+                <div className="text-xs font-mono leading-relaxed opacity-85" style={{ color: 'var(--text-secondary)' }}>
                   • {identityPolicy}
                   <br />
                   • {broadcastPolicy}
@@ -198,12 +198,12 @@ export default function CreatePoll() {
               {/* Toggles */}
               <div className="flex flex-col gap-4 pt-1">
                 {/* Allow Multiple */}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-col">
                     <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                       Multi-Selection
                     </span>
-                    <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                       Allow choosing multiple options
                     </span>
                   </div>
@@ -211,12 +211,12 @@ export default function CreatePoll() {
                 </div>
 
                 {/* Auth Required */}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-col">
                     <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                       Require Sign-In
                     </span>
-                    <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                       Disallow guest voting
                     </span>
                   </div>
@@ -224,12 +224,12 @@ export default function CreatePoll() {
                 </div>
 
                 {/* Show Voters */}
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-3">
                   <div className="flex flex-col">
                     <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                       Public Audit Trail
                     </span>
-                    <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                       Publish voter usernames
                     </span>
                   </div>
@@ -238,38 +238,38 @@ export default function CreatePoll() {
               </div>
 
               {/* Schedule Controls */}
-              <div className="border-t pt-4 flex flex-col gap-3" style={{ borderColor: 'var(--border-hairline)' }}>
-                <span className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
-                  <Clock size={12} />
+              <div className="border-t pt-4 flex flex-col gap-3.5" style={{ borderColor: 'var(--border-hairline)' }}>
+                <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+                  <Clock size={13} />
                   Time Windows
                 </span>
 
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
                     Starts At (Optional)
                   </label>
                   <input
                     type="datetime-local"
                     value={startsAt}
                     onChange={e => setStartsAt(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border outline-none font-mono"
+                    className="w-full px-3 py-2 text-xs rounded-lg border outline-none font-mono"
                     style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
                   />
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
                     Expires At (Optional)
                   </label>
                   <input
                     type="datetime-local"
                     value={expiresAt}
                     onChange={e => setExpiresAt(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg border outline-none font-mono"
+                    className="w-full px-3 py-2 text-xs rounded-lg border outline-none font-mono"
                     style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
                   />
                   {errors.expiresAt && (
-                    <span className="text-[10px] text-rose-500 font-medium">{errors.expiresAt}</span>
+                    <span className="text-xs text-rose-500 font-medium">{errors.expiresAt}</span>
                   )}
                 </div>
               </div>

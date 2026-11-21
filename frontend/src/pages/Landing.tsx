@@ -130,7 +130,7 @@ export default function Landing() {
             .
           </h1>
 
-          <p className="text-base sm:text-lg max-w-2xl leading-relaxed text-slate-700 dark:text-slate-200" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.35)' }}>
+          <p className="text-base sm:text-lg max-w-2xl leading-relaxed font-medium text-slate-700 dark:text-slate-100">
             The high-concurrency polling engine engineered for atomic speed, native 60fps SSE streaming, and zero layout thrash. Like a sunlit jigsaw puzzle, every individual voice locks into place the split-second it is cast.
           </p>
 
