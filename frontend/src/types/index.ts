@@ -19,6 +19,7 @@ export interface Poll {
   creator_id: string
   total_votes?: number
   tallies?: Record<string, number>
+  live_tallies?: Record<string, number>
   user_votes?: string[]
 }
 

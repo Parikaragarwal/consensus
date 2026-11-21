@@ -2,12 +2,23 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { getHistory } from '../api/users'
+import { getMyPolls } from '../api/polls'
 import { useToast } from '../components/ui/ToastContext'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
-import { Shield, Clock, ExternalLink, Vote, ArrowLeft } from 'lucide-react'
-import type { VoteHistory } from '../types'
+import { PollSettingsModal } from '../components/polls/PollSettingsModal'
+import {
+  Shield,
+  Clock,
+  ExternalLink,
+  Vote,
+  ArrowLeft,
+  Settings,
+  BarChart3,
+  Layers,
+} from 'lucide-react'
+import type { VoteHistory, Poll } from '../types'
 
 function GoogleIcon() {
   return (
@@ -33,19 +44,26 @@ export default function Profile() {
   const { toast } = useToast()
   const navigate = useNavigate()
 
+  const [activeTab, setActiveTab] = useState<'hosted' | 'votes'>('hosted')
+  const [createdPolls, setCreatedPolls] = useState<Poll[]>([])
   const [history, setHistory] = useState<VoteHistory[]>([])
   const [loading, setLoading] = useState(true)
+  const [selectedPollForEdit, setSelectedPollForEdit] = useState<Poll | null>(null)
 
   useEffect(() => {
     let isMounted = true
-    getHistory()
-      .then(res => {
+    Promise.all([
+      getMyPolls().catch(() => []),
+      getHistory().catch(() => []),
+    ])
+      .then(([polls, hist]) => {
         if (!isMounted) return
-        setHistory(Array.isArray(res) ? res : [])
+        setCreatedPolls(Array.isArray(polls) ? polls : [])
+        setHistory(Array.isArray(hist) ? hist : [])
       })
       .catch(err => {
         if (!isMounted) return
-        toast(err.message || 'Failed to fetch history', 'error')
+        toast(err.message || 'Failed to load profile data', 'error')
       })
       .finally(() => {
         if (isMounted) setLoading(false)
@@ -68,6 +86,14 @@ export default function Profile() {
     }
   }
 
+  const handlePollUpdated = (updated: Poll) => {
+    setCreatedPolls(prev => prev.map(p => (p.id === updated.id ? updated : p)))
+  }
+
+  const handlePollDeleted = (deletedId: string) => {
+    setCreatedPolls(prev => prev.filter(p => p.id !== deletedId))
+  }
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 flex flex-col gap-8">
       <Link
@@ -79,8 +105,8 @@ export default function Profile() {
         Back to Consensus
       </Link>
 
-      {/* User Information Card */}
-      <Card notched className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      {/* User Identity Card */}
+      <Card notched className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border shadow-md">
         <div className="flex items-center gap-4">
           <div
             className="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-xl shadow-md shrink-0"
@@ -93,8 +119,8 @@ export default function Profile() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <h1 className="text-xl sm:text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
-              {user?.username || 'Authenticated User'}
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              {user?.username || 'Authenticated Operator'}
             </h1>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
               {user?.email || 'user@consensus.local'}
@@ -111,9 +137,9 @@ export default function Profile() {
 
         <div className="flex items-center gap-3">
           <Link to="/polls/new">
-            <Button size="sm">
+            <Button size="sm" className="gap-1.5 shadow">
               <Vote size={14} />
-              Host Poll
+              Host New Poll
             </Button>
           </Link>
           <Button
@@ -129,68 +155,206 @@ export default function Profile() {
         </div>
       </Card>
 
-      {/* Voting History Timeline */}
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-            Voting History
-          </h2>
-          <span className="text-xs font-semibold tabular" style={{ color: 'var(--text-secondary)' }}>
-            {history.length} {history.length === 1 ? 'vote cast' : 'votes cast'}
-          </span>
+      {/* Tab Switcher: Hosted Rooms vs Voting History */}
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center gap-2 border-b pb-1" style={{ borderColor: 'var(--border-hairline)' }}>
+          <button
+            onClick={() => setActiveTab('hosted')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${
+              activeTab === 'hosted'
+                ? 'border-rose-500 text-rose-500 bg-rose-500/10'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Layers size={14} />
+            <span>Hosted Rooms ({createdPolls.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('votes')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-t-xl text-xs font-bold uppercase tracking-wider transition-all border-b-2 ${
+              activeTab === 'votes'
+                ? 'border-rose-500 text-rose-500 bg-rose-500/10'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Clock size={14} />
+            <span>Voting History ({history.length})</span>
+          </button>
         </div>
 
-        {loading ? (
-          <div className="py-12 flex justify-center">
-            <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : history.length === 0 ? (
-          <Card className="p-12 text-center flex flex-col items-center gap-3">
-            <Vote size={32} className="text-stone-400" />
-            <h3 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
-              No voting activity yet
-            </h3>
-            <p className="text-xs max-w-sm" style={{ color: 'var(--text-secondary)' }}>
-              When you participate in polls across Consensus, your participation audit timeline will appear here.
-            </p>
-            <Link to="/#explore" className="mt-2">
-              <Button size="sm" variant="secondary">
-                Explore Rooms
-              </Button>
-            </Link>
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {history.map((item, idx) => (
-              <Card
-                key={idx}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-indigo-500/30 transition-colors"
-              >
-                <div className="flex flex-col gap-1 min-w-0">
-                  <span className="text-[11px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
-                    <Clock size={12} />
-                    {new Date(item.voted_at).toLocaleString()}
-                  </span>
-                  <h4 className="font-semibold text-sm truncate" style={{ color: 'var(--text-primary)' }}>
-                    {item.poll_title}
-                  </h4>
-                  <div className="text-xs flex items-center gap-1.5 mt-0.5">
-                    <span style={{ color: 'var(--text-secondary)' }}>Voted:</span>
-                    <strong style={{ color: 'var(--accent-text, var(--accent-primary))' }}>{item.option_text}</strong>
-                  </div>
-                </div>
+        {/* ========================================================
+            TAB 1: HOSTED ROOMS (Manage created polls & settings)
+            ======================================================== */}
+        {activeTab === 'hosted' && (
+          <div className="flex flex-col gap-4">
+            {loading ? (
+              <div className="py-12 flex justify-center">
+                <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : createdPolls.length === 0 ? (
+              <Card className="p-12 text-center flex flex-col items-center gap-3 border shadow-sm">
+                <Layers size={32} className="text-slate-400" />
+                <h3 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+                  No hosted rooms yet
+                </h3>
+                <p className="text-xs max-w-sm" style={{ color: 'var(--text-secondary)' }}>
+                  Create your first real-time poll to begin collecting live quorum consensus.
+                </p>
+                <Link to="/polls/new" className="mt-2">
+                  <Button size="sm">Host a Poll Now</Button>
+                </Link>
+              </Card>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {createdPolls.map(poll => {
+                  const totalVotes = poll.live_tallies
+                    ? Object.values(poll.live_tallies).reduce((a: number, b: number) => a + b, 0)
+                    : poll.total_votes || 0
 
-                <Link to={`/polls/${item.poll_id}`}>
-                  <Button variant="secondary" size="sm" className="gap-1.5 shrink-0">
-                    <span>View Room</span>
-                    <ExternalLink size={12} />
+                  return (
+                    <Card
+                      key={poll.id}
+                      className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border shadow-sm hover:border-rose-500/40 transition-all"
+                    >
+                      <div className="flex flex-col gap-1.5 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                              poll.is_active
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                                : 'bg-slate-500/15 text-slate-400 border border-slate-500/20'
+                            }`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${poll.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+                            {poll.is_active ? 'LIVE QUORUM' : 'VOTING PAUSED'}
+                          </span>
+
+                          <span className="text-[11px] font-mono opacity-60" style={{ color: 'var(--text-secondary)' }}>
+                            #{poll.id.slice(0, 8).toUpperCase()}
+                          </span>
+                        </div>
+
+                        <h4 className="font-bold text-sm sm:text-base leading-snug truncate" style={{ color: 'var(--text-primary)' }}>
+                          {poll.title}
+                        </h4>
+
+                        <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                          <span className="font-semibold tabular text-slate-300">
+                            {totalVotes.toLocaleString()} {totalVotes === 1 ? 'vote' : 'votes'}
+                          </span>
+                          <span>•</span>
+                          <span>{new Date(poll.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setSelectedPollForEdit(poll)}
+                          className="gap-1 text-xs border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
+                          title="Open Host Settings & Controls"
+                        >
+                          <Settings size={13} />
+                          <span>Host Controls</span>
+                        </Button>
+
+                        <Link to={`/polls/${poll.id}/analytics`}>
+                          <Button variant="secondary" size="sm" className="gap-1 text-xs" title="View Analytics">
+                            <BarChart3 size={13} />
+                            <span>Analytics</span>
+                          </Button>
+                        </Link>
+
+                        <Link to={`/polls/${poll.id}`}>
+                          <Button size="sm" className="gap-1 text-xs">
+                            <span>Enter Room</span>
+                            <ExternalLink size={12} />
+                          </Button>
+                        </Link>
+                      </div>
+                    </Card>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ========================================================
+            TAB 2: VOTING HISTORY (Audit timeline of votes cast)
+            ======================================================== */}
+        {activeTab === 'votes' && (
+          <div className="flex flex-col gap-4">
+            {loading ? (
+              <div className="py-12 flex justify-center">
+                <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : history.length === 0 ? (
+              <Card className="p-12 text-center flex flex-col items-center gap-3 border shadow-sm">
+                <Vote size={32} className="text-stone-400" />
+                <h3 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>
+                  No voting activity yet
+                </h3>
+                <p className="text-xs max-w-sm" style={{ color: 'var(--text-secondary)' }}>
+                  When you participate in polls across Consensus, your participation audit timeline will appear here.
+                </p>
+                <Link to="/#explore" className="mt-2">
+                  <Button size="sm" variant="secondary">
+                    Explore Rooms
                   </Button>
                 </Link>
               </Card>
-            ))}
+            ) : (
+              <div className="flex flex-col gap-3">
+                {history.map((item, idx) => (
+                  <Card
+                    key={idx}
+                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-indigo-500/30 transition-colors border shadow-sm"
+                  >
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <span className="text-[11px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+                        <Clock size={12} />
+                        {new Date(item.voted_at).toLocaleString()}
+                      </span>
+                      <h4 className="font-semibold text-sm truncate" style={{ color: 'var(--text-primary)' }}>
+                        {item.poll_title}
+                      </h4>
+                      <div className="text-xs flex items-center gap-1.5 mt-0.5">
+                        <span style={{ color: 'var(--text-secondary)' }}>Voted:</span>
+                        <strong style={{ color: 'var(--accent-text, var(--accent-primary))' }}>{item.option_text}</strong>
+                      </div>
+                    </div>
+
+                    <Link to={`/polls/${item.poll_id}`}>
+                      <Button variant="secondary" size="sm" className="gap-1.5 shrink-0">
+                        <span>View Room</span>
+                        <ExternalLink size={12} />
+                      </Button>
+                    </Link>
+                  </Card>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
+
+      {/* Host Control Panel Modal (triggered by "Host Controls" buttons) */}
+      {selectedPollForEdit && (
+        <PollSettingsModal
+          poll={selectedPollForEdit}
+          isOpen={Boolean(selectedPollForEdit)}
+          onClose={() => setSelectedPollForEdit(null)}
+          onUpdated={handlePollUpdated}
+          onDeleted={() => {
+            handlePollDeleted(selectedPollForEdit.id)
+            setSelectedPollForEdit(null)
+          }}
+        />
+      )}
     </div>
   )
 }

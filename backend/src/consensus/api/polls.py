@@ -22,6 +22,7 @@ from consensus.schemas.poll import (
     PollCreate,
     PollResponse,
     PollStatusUpdate,
+    PollUpdate,
     UserHistoryResponse,
     UserVoteHistoryItem,
     VoteRequest,
@@ -115,6 +116,54 @@ async def create_poll(
         options=[OptionResponse.model_validate(opt) for opt in poll.options],
         live_tallies={str(opt.id): 0 for opt in poll.options},
     )
+
+
+@router.get("/user/me", response_model=list[PollResponse])
+async def get_my_created_polls(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    redis: Redis = Depends(get_redis),
+):
+    """Retrieves all polls created by the authenticated user with live tallies."""
+    stmt = (
+        select(Poll)
+        .options(selectinload(Poll.options))
+        .where(Poll.creator_id == current_user.id)
+        .order_by(Poll.created_at.desc())
+    )
+    result = await db.execute(stmt)
+    polls = result.scalars().all()
+
+    responses: list[PollResponse] = []
+    for poll in polls:
+        tally_key = f"poll:{poll.id}:tally"
+        raw_tallies = await redis.hgetall(tally_key)
+        if raw_tallies:
+            live_tallies = {opt_id: int(count) for opt_id, count in raw_tallies.items()}
+        else:
+            live_tallies = {str(opt.id): opt.vote_count for opt in poll.options}
+
+        responses.append(
+            PollResponse(
+                id=poll.id,
+                creator_id=poll.creator_id,
+                survey_id=poll.survey_id,
+                position=poll.position,
+                title=poll.title,
+                description=poll.description,
+                auth_required=poll.auth_required,
+                allow_multiple=poll.allow_multiple,
+                show_voters=poll.show_voters,
+                is_active=poll.is_active,
+                starts_at=poll.starts_at,
+                expires_at=poll.expires_at,
+                created_at=poll.created_at,
+                options=[OptionResponse.model_validate(opt) for opt in poll.options],
+                live_tallies=live_tallies,
+            )
+        )
+
+    return responses
 
 
 @router.get("/{poll_id}", response_model=PollResponse)
@@ -236,6 +285,109 @@ async def update_poll_status(
         options=[OptionResponse.model_validate(opt) for opt in poll.options],
         live_tallies=live_tallies,
     )
+
+
+@router.patch("/{poll_id}", response_model=PollResponse)
+async def update_poll(
+    poll_id: uuid.UUID,
+    payload: PollUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    redis: Redis = Depends(get_redis),
+):
+    """Allows creator to update title, description, settings, and status."""
+    stmt = select(Poll).options(selectinload(Poll.options)).where(Poll.id == poll_id)
+    res = await db.execute(stmt)
+    poll = res.scalar_one_or_none()
+
+    if not poll:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Poll '{poll_id}' not found.",
+        )
+    if poll.creator_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the poll creator can update its settings.",
+        )
+
+    if payload.title is not None:
+        poll.title = payload.title.strip()
+    if payload.description is not None:
+        poll.description = payload.description.strip() or None
+    if payload.is_active is not None:
+        poll.is_active = payload.is_active
+    if payload.allow_multiple is not None:
+        poll.allow_multiple = payload.allow_multiple
+    if payload.auth_required is not None:
+        poll.auth_required = payload.auth_required
+    if payload.show_voters is not None:
+        poll.show_voters = payload.show_voters
+    if payload.expires_at is not None:
+        poll.expires_at = payload.expires_at
+
+    await db.commit()
+
+    # Re-fetch with options loaded
+    stmt = select(Poll).options(selectinload(Poll.options)).where(Poll.id == poll_id)
+    res = await db.execute(stmt)
+    poll = res.scalar_one()
+
+    raw_tallies = await redis.hgetall(f"poll:{poll.id}:tally")
+    live_tallies = (
+        {opt_id: int(count) for opt_id, count in raw_tallies.items()}
+        if raw_tallies
+        else {str(opt.id): opt.vote_count for opt in poll.options}
+    )
+
+    return PollResponse(
+        id=poll.id,
+        creator_id=poll.creator_id,
+        survey_id=poll.survey_id,
+        position=poll.position,
+        title=poll.title,
+        description=poll.description,
+        auth_required=poll.auth_required,
+        allow_multiple=poll.allow_multiple,
+        show_voters=poll.show_voters,
+        is_active=poll.is_active,
+        starts_at=poll.starts_at,
+        expires_at=poll.expires_at,
+        created_at=poll.created_at,
+        options=[OptionResponse.model_validate(opt) for opt in poll.options],
+        live_tallies=live_tallies,
+    )
+
+
+@router.delete("/{poll_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_poll(
+    poll_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    redis: Redis = Depends(get_redis),
+):
+    """Allows creator to delete their poll room."""
+    stmt = select(Poll).where(Poll.id == poll_id)
+    res = await db.execute(stmt)
+    poll = res.scalar_one_or_none()
+
+    if not poll:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Poll '{poll_id}' not found.",
+        )
+    if poll.creator_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the poll creator can delete this poll.",
+        )
+
+    await db.delete(poll)
+    await db.commit()
+
+    # Clean up redis cache
+    await redis.delete(f"poll:{poll_id}:tally")
+    await redis.delete(f"poll:{poll_id}:stream")
 
 
 @router.post("/{poll_id}/vote", response_model=VoteResponse)

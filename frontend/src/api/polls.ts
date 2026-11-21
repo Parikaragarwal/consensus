@@ -29,3 +29,31 @@ export async function updatePollStatus(pollId: string, isActive: boolean): Promi
 export async function getPollAnalytics(pollId: string): Promise<Analytics> {
   return apiFetch<Analytics>(`/api/v1/polls/${pollId}/analytics`)
 }
+
+export async function getMyPolls(): Promise<Poll[]> {
+  return apiFetch<Poll[]>('/api/v1/polls/user/me')
+}
+
+export async function updatePoll(
+  pollId: string,
+  data: Partial<{
+    title: string
+    description?: string
+    is_active: boolean
+    allow_multiple: boolean
+    auth_required: boolean
+    show_voters: boolean
+    expires_at?: string
+  }>
+): Promise<Poll> {
+  return apiFetch<Poll>(`/api/v1/polls/${pollId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  })
+}
+
+export async function deletePoll(pollId: string): Promise<void> {
+  return apiFetch<void>(`/api/v1/polls/${pollId}`, {
+    method: 'DELETE',
+  })
+}
