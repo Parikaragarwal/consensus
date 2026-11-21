@@ -1,9 +1,17 @@
-import apiFetch from './client'
 import type { User } from '../types'
 
 export async function getCurrentUser(): Promise<User | null> {
   try {
-    return await apiFetch<User>('/auth/me')
+    const res = await fetch('/auth/me', {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+    if (!res.ok) {
+      return null
+    }
+    return (await res.json()) as User
   } catch {
     return null
   }
@@ -11,7 +19,10 @@ export async function getCurrentUser(): Promise<User | null> {
 
 export async function logout(): Promise<void> {
   try {
-    await apiFetch<void>('/auth/logout', { method: 'POST' })
+    await fetch('/auth/logout', {
+      method: 'POST',
+      credentials: 'include',
+    })
   } catch {
     // ignore errors on logout
   }

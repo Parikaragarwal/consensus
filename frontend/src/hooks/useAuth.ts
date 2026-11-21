@@ -31,7 +31,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await apiLogout()
     setUser(null)
-    window.location.href = '/login'
   }, [])
 
   useEffect(() => {

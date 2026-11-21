@@ -13,15 +13,10 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
     },
   })
 
-  if (res.status === 401) {
-    window.location.href = '/login'
-    throw { status: 401, message: 'Unauthorized' } as ApiError
-  }
-
   if (!res.ok) {
     let message = 'An error occurred'
     try {
-      const data = await res.json() as { detail?: string; message?: string }
+      const data = (await res.json()) as { detail?: string; message?: string }
       message = data.detail ?? data.message ?? message
     } catch {
       // ignore parse error
