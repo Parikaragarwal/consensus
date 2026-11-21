@@ -3,36 +3,42 @@
 @tailwind utilities;
 
 /* ============================================================
-   DESIGN SYSTEM: Golden Hour Mosaic / Starlit Observatory
+   DESIGN SYSTEM: Warm Solarium & Crimson Mosaic
    ============================================================ */
 
 :root {
-  --bg-base: #F8F6F0;
-  --bg-veil: rgba(248, 246, 240, 0.74);
-  --surface-card: rgba(255, 255, 255, 0.86);
+  --bg-base: #FBF9F5;
+  /* More transparent veil so the scenic mountain vista breathes through vividly */
+  --bg-veil: rgba(251, 249, 245, 0.54);
+  --surface-card: rgba(255, 255, 255, 0.88);
   --surface-elevated: #FFFFFF;
-  --border-hairline: rgba(79, 70, 229, 0.12);
-  --tile-seam: rgba(255, 255, 255, 0.35);
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --accent-primary: #4338CA;       /* Royal Celestial Indigo */
-  --accent-soft: rgba(67, 56, 202, 0.08);
-  --accent-gold: #D97706;          /* Solarium Ochre Gold */
+  --border-hairline: rgba(190, 18, 60, 0.12);
+  --tile-seam-light: rgba(255, 255, 255, 0.65);
+  --tile-seam-shadow: rgba(120, 80, 50, 0.16);
+  --text-primary: #1C1917;         /* Warm stone-900 espresso */
+  --text-secondary: #57534E;       /* Warm stone-600 */
+  --accent-primary: #BE123C;       /* Rich Royal Crimson */
+  --accent-soft: rgba(190, 18, 60, 0.08);
+  --accent-gold: #B45309;          /* Warm Honey Saffron (calibrated, readable) */
+  --accent-gold-soft: rgba(180, 83, 9, 0.12);
   --status-live: #059669;          /* Botanical Emerald */
 }
 
 html[data-theme="dark"] {
-  --bg-base: #0B0F19;
-  --bg-veil: rgba(11, 15, 25, 0.78);
-  --surface-card: rgba(18, 24, 38, 0.84);
-  --surface-elevated: #161F30;
-  --border-hairline: rgba(129, 140, 248, 0.15);
-  --tile-seam: rgba(255, 255, 255, 0.08);
+  --bg-base: #0B0E17;
+  /* More transparent veil for dark mode so starlit sky & mountains shine */
+  --bg-veil: rgba(11, 14, 23, 0.62);
+  --surface-card: rgba(19, 24, 38, 0.85);
+  --surface-elevated: #182032;
+  --border-hairline: rgba(244, 63, 94, 0.16);
+  --tile-seam-light: rgba(255, 255, 255, 0.18);
+  --tile-seam-shadow: rgba(0, 0, 0, 0.45);
   --text-primary: #F8FAFC;
   --text-secondary: #94A3B8;
-  --accent-primary: #6366F1;       /* Luminous Astral Indigo */
-  --accent-soft: rgba(99, 102, 241, 0.16);
-  --accent-gold: #F59E0B;          /* Celestial Star-Gold */
+  --accent-primary: #E11D48;       /* Luminous Carmine Crimson */
+  --accent-soft: rgba(225, 29, 72, 0.16);
+  --accent-gold: #F59E0B;          /* Celestial Lantern Gold */
+  --accent-gold-soft: rgba(245, 158, 11, 0.18);
   --status-live: #10B981;          /* Mint Emerald */
 }
 
@@ -100,44 +106,54 @@ html[data-theme="dark"] .puzzle-tile {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border: 0.5px solid var(--tile-seam);
   background-size: 800% 600%;
   background-position: calc(var(--col, 0) * 100% / 7) calc(var(--row, 0) * 100% / 5);
 }
 
-/* Daylight ("Golden Hour Mosaic"): Sunlit alpine vista */
+/* Daylight ("Golden Hour Mosaic"): Clear, vivid sunlit alpine vista */
 .puzzle-tile .front {
   background-image:
-    linear-gradient(rgba(248, 246, 240, 0.15), rgba(248, 246, 240, 0.25)),
-    url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2400&q=80');
+    url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2400&q=85');
   background-color: #E2D9CC;
 }
 
-/* Twilight ("Starlit Observatory"): Starry alpine night vista */
+/* Twilight ("Starlit Observatory"): Clear starry night sky over mountains */
 .puzzle-tile .back {
   transform: rotateY(180deg);
   background-image:
-    linear-gradient(rgba(11, 15, 25, 0.3), rgba(11, 15, 25, 0.45)),
-    url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2400&q=80');
+    url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2400&q=85');
   background-color: #0B1120;
 }
 
-/* Subtle Jigsaw Cut Overlay */
+/* ============================================================
+   AUTHENTIC INTERLOCKING JIGSAW PUZZLE CUT OVERLAY
+   Dual-stroke soft embossed seams (light highlight + soft shadow)
+   ============================================================ */
+
 .puzzle-overlay-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  opacity: 0.18;
-  stroke: var(--tile-seam);
-  stroke-width: 0.8;
-  fill: none;
+  z-index: 1;
 }
 
-html[data-theme="dark"] .puzzle-overlay-svg {
-  opacity: 0.08;
-  stroke: rgba(255, 255, 255, 0.2);
+.jigsaw-cut-shadow {
+  stroke: var(--tile-seam-shadow);
+  stroke-width: 0.9;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translate(0.6px, 0.6px);
+}
+
+.jigsaw-cut-highlight {
+  stroke: var(--tile-seam-light);
+  stroke-width: 0.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Drifting interactive puzzle pieces */
@@ -147,15 +163,16 @@ html[data-theme="dark"] .puzzle-overlay-svg {
   cursor: pointer;
   transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
   will-change: transform;
+  z-index: 2;
 }
 
 .drift-piece:hover {
-  transform: rotate(360deg) scale(1.22) !important;
-  filter: drop-shadow(0 4px 12px rgba(67, 56, 202, 0.3));
+  transform: rotate(360deg) scale(1.24) !important;
+  filter: drop-shadow(0 4px 14px rgba(190, 18, 60, 0.35));
 }
 
 html[data-theme="dark"] .drift-piece:hover {
-  filter: drop-shadow(0 4px 16px rgba(99, 102, 241, 0.5));
+  filter: drop-shadow(0 4px 18px rgba(225, 29, 72, 0.55));
 }
 
 .drift-1 {

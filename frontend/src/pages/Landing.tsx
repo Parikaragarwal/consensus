@@ -122,7 +122,7 @@ export default function Landing() {
           >
             Where fragmented opinions assemble into{' '}
             <span
-              className="italic font-serif decoration-indigo-500/30 decoration-wavy underline"
+              className="italic font-serif decoration-amber-500/40 decoration-wavy underline"
               style={{ color: 'var(--accent-primary)' }}
             >
               consensus
@@ -136,7 +136,7 @@ export default function Landing() {
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <Link to="/polls/new">
-              <Button size="lg" className="shadow-lg shadow-indigo-600/20 gap-2">
+              <Button size="lg" className="shadow-lg shadow-rose-900/20 gap-2">
                 <span>Launch a Room</span>
                 <ArrowRight size={16} />
               </Button>
@@ -193,7 +193,7 @@ export default function Landing() {
         {/* Right Column: Tilted Hero Live Room Card */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
           <div className="w-full max-w-md transform lg:rotate-2 hover:rotate-0 transition-transform duration-500 ease-out">
-            <Card notched className="p-6 sm:p-7 flex flex-col gap-5 shadow-2xl border-indigo-500/20">
+            <Card notched className="p-6 sm:p-7 flex flex-col gap-5 shadow-2xl border-rose-500/20">
               <div
                 className="flex items-center justify-between border-b pb-4"
                 style={{ borderColor: 'var(--border-hairline)' }}
@@ -249,7 +249,7 @@ export default function Landing() {
                   <CheckCircle size={13} className="text-emerald-500 shrink-0" />
                   Click an option to test real-time swap
                 </span>
-                <span className="font-mono text-[10px] bg-indigo-500/10 px-2 py-0.5 rounded text-indigo-500 font-semibold">
+                <span className="font-mono text-[10px] bg-rose-500/10 px-2 py-0.5 rounded text-rose-600 dark:text-rose-400 font-semibold">
                   0.4ms Lua Ingestion
                 </span>
               </div>
@@ -435,7 +435,7 @@ export default function Landing() {
                 onClick={() => setActiveTab('realtime')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'realtime'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-rose-700 text-white shadow-sm'
                     : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
                 }`}
               >
@@ -445,7 +445,7 @@ export default function Landing() {
                 onClick={() => setActiveTab('concurrency')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'concurrency'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-rose-700 text-white shadow-sm'
                     : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
                 }`}
               >
@@ -455,7 +455,7 @@ export default function Landing() {
                 onClick={() => setActiveTab('privacy')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'privacy'
-                    ? 'bg-indigo-600 text-white shadow-sm'
+                    ? 'bg-rose-700 text-white shadow-sm'
                     : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
                 }`}
               >
@@ -641,7 +641,7 @@ export default function Landing() {
           FINAL HIGH-CONVERSION CTA BANNER
           ======================================================== */}
       <section className="relative">
-        <Card notched elevated className="p-8 sm:p-12 text-center flex flex-col items-center gap-6 border-indigo-500/30">
+        <Card notched elevated className="p-8 sm:p-12 text-center flex flex-col items-center gap-6 border-rose-500/30">
           <div
             className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg"
             style={{ background: 'var(--accent-primary)', color: '#FFFFFF' }}
@@ -660,7 +660,7 @@ export default function Landing() {
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/polls/new">
-              <Button size="lg" className="min-w-[180px] shadow-lg shadow-indigo-600/25">
+              <Button size="lg" className="min-w-[180px] shadow-lg shadow-rose-900/25">
                 Host a Poll Now
               </Button>
             </Link>

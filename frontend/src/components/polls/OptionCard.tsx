@@ -37,8 +37,8 @@ export const OptionCard: React.FC<OptionCardProps> = ({
       }}
       className={clsx(
         'group relative p-4 rounded-xl border transition-all duration-150 select-none outline-none',
-        disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer hover:border-indigo-500/50',
-        isSelected ? 'border-indigo-500 shadow-sm' : ''
+        disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer hover:border-rose-500/50',
+        isSelected ? 'border-rose-500 shadow-sm' : ''
       )}
       style={{
         background: isSelected ? 'var(--accent-soft)' : 'var(--surface-elevated)',

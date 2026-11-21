@@ -4,7 +4,7 @@ const COLS = 8
 const ROWS = 6
 const TOTAL = ROWS * COLS
 
-// Authentic SVG puzzle piece paths (classic tabs & sockets)
+// Authentic SVG puzzle piece paths (classic interlocking tabs & sockets)
 const DRIFT_PIECES = [
   // Piece 1 - 4-tab interlocking piece
   'M15,5 H35 C38,-5 47,-5 50,5 H70 V25 C80,28 80,37 70,40 V60 H50 C47,70 38,70 35,60 H15 V40 C5,37 5,28 15,25 Z',
@@ -19,6 +19,50 @@ const DRIFT_PIECES = [
   // Piece 6 - delicate interlocking segment
   'M10,10 H40 C43,2 53,2 56,10 H70 V40 C78,43 78,53 70,56 V70 H40 C37,78 27,78 24,70 H10 V40 C2,37 2,27 10,24 Z',
 ]
+
+// Generate authentic interlocking jigsaw puzzle cut paths
+function generateJigsawPaths() {
+  const vPaths: string[] = []
+  const hPaths: string[] = []
+
+  // Vertical boundaries (7 lines dividing 8 columns)
+  for (let col = 1; col < COLS; col++) {
+    const x = col * 100
+    let d = `M ${x} 0 `
+    for (let row = 0; row < ROWS; row++) {
+      const y = row * 100
+      const dir = (col + row) % 2 === 0 ? 1 : -1
+      const tabDepth = 11 * dir
+      const neckDepth = 3 * dir
+      d += `L ${x} ${y + 36} `
+      d += `C ${x - neckDepth} ${y + 38}, ${x + tabDepth} ${y + 40}, ${x + tabDepth} ${y + 50} `
+      d += `C ${x + tabDepth} ${y + 60}, ${x - neckDepth} ${y + 62}, ${x} ${y + 64} `
+      d += `L ${x} ${y + 100} `
+    }
+    vPaths.push(d)
+  }
+
+  // Horizontal boundaries (5 lines dividing 6 rows)
+  for (let row = 1; row < ROWS; row++) {
+    const y = row * 100
+    let d = `M 0 ${y} `
+    for (let col = 0; col < COLS; col++) {
+      const x = col * 100
+      const dir = (col + row) % 2 === 0 ? 1 : -1
+      const tabDepth = 11 * dir
+      const neckDepth = 3 * dir
+      d += `L ${x + 36} ${y} `
+      d += `C ${x + 38} ${y - neckDepth}, ${x + 40} ${y + tabDepth}, ${x + 50} ${y + tabDepth} `
+      d += `C ${x + 60} ${y + tabDepth}, ${x + 62} ${y - neckDepth}, ${x + 64} ${y} `
+      d += `L ${x + 100} ${y} `
+    }
+    hPaths.push(d)
+  }
+
+  return { vPaths, hPaths }
+}
+
+const { vPaths: JIGSAW_V_PATHS, hPaths: JIGSAW_H_PATHS } = generateJigsawPaths()
 
 export function toggleTheme() {
   const html = document.documentElement
@@ -45,7 +89,7 @@ const PuzzleBackdrop = memo(
   () => {
     return (
       <div className="puzzle-backdrop" aria-hidden="true">
-        {/* 8×6 grid of flipping puzzle tiles */}
+        {/* 8×6 grid of flipping puzzle tiles displaying the panoramic vista */}
         <div className="puzzle-grid">
           {Array.from({ length: TOTAL }).map((_, i) => {
             const row = Math.floor(i / COLS)
@@ -68,42 +112,27 @@ const PuzzleBackdrop = memo(
           })}
         </div>
 
-        {/* Faint Authentic Jigsaw Grid Seam Lines */}
+        {/* Authentic Interlocking Jigsaw Cut Seams (Dual Emboss: Shadow + Highlight) */}
         <svg className="puzzle-overlay-svg" viewBox="0 0 800 600" preserveAspectRatio="none">
-          {/* Vertical undulating puzzle seams */}
-          {Array.from({ length: 7 }).map((_, col) => {
-            const x = (col + 1) * 100
-            return (
-              <path
-                key={`v-${col}`}
-                d={`M ${x} 0 
-                    C ${x + 6} 40, ${x - 6} 60, ${x} 100 
-                    C ${x + 12} 130, ${x + 12} 170, ${x} 200 
-                    C ${x - 6} 240, ${x + 6} 260, ${x} 300 
-                    C ${x - 12} 330, ${x - 12} 370, ${x} 400 
-                    C ${x + 6} 440, ${x - 6} 460, ${x} 500 
-                    C ${x + 12} 530, ${x + 12} 570, ${x} 600`}
-              />
-            )
-          })}
-          {/* Horizontal undulating puzzle seams */}
-          {Array.from({ length: 5 }).map((_, row) => {
-            const y = (row + 1) * 100
-            return (
-              <path
-                key={`h-${row}`}
-                d={`M 0 ${y} 
-                    C 40 ${y - 6}, 60 ${y + 6}, 100 ${y} 
-                    C 130 ${y + 12}, 170 ${y + 12}, 200 ${y} 
-                    C 240 ${y - 6}, 260 ${y + 6}, 300 ${y} 
-                    C 330 ${y - 12}, 370 ${y - 12}, 400 ${y} 
-                    C 440 ${y + 6}, 460 ${y - 6}, 500 ${y} 
-                    C 530 ${y + 12}, 570 ${y + 12}, 600 ${y} 
-                    C 640 ${y - 6}, 660 ${y + 6}, 700 ${y} 
-                    C 730 ${y - 12}, 770 ${y - 12}, 800 ${y}`}
-              />
-            )
-          })}
+          {/* Subtle bottom-right shadow pass */}
+          <g className="jigsaw-cut-shadow">
+            {JIGSAW_V_PATHS.map((d, idx) => (
+              <path key={`vs-${idx}`} d={d} />
+            ))}
+            {JIGSAW_H_PATHS.map((d, idx) => (
+              <path key={`hs-${idx}`} d={d} />
+            ))}
+          </g>
+
+          {/* Subtle top-left highlight pass */}
+          <g className="jigsaw-cut-highlight">
+            {JIGSAW_V_PATHS.map((d, idx) => (
+              <path key={`vh-${idx}`} d={d} />
+            ))}
+            {JIGSAW_H_PATHS.map((d, idx) => (
+              <path key={`hh-${idx}`} d={d} />
+            ))}
+          </g>
         </svg>
 
         {/* Floating Interactive Translucent Puzzle Pieces (360 Spin on Hover) */}
@@ -118,14 +147,18 @@ const PuzzleBackdrop = memo(
             <path
               d={path}
               fill="currentColor"
-              className="text-indigo-600/20 dark:text-indigo-400/25 transition-colors"
+              className={
+                i % 2 === 0
+                  ? 'text-rose-600/25 dark:text-rose-400/30'
+                  : 'text-amber-500/25 dark:text-amber-400/30'
+              }
               stroke="currentColor"
               strokeWidth="1.2"
             />
           </svg>
         ))}
 
-        {/* Atmospheric Mist Veil Overlay */}
+        {/* Atmospheric Mist Veil Overlay (Calibrated transparency to let landscape show through) */}
         <div
           style={{
             position: 'absolute',
