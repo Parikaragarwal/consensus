@@ -67,12 +67,18 @@ const { vPaths: JIGSAW_V_PATHS, hPaths: JIGSAW_H_PATHS } = generateJigsawPaths()
 export function toggleTheme() {
   const html = document.documentElement
   const isDark = html.getAttribute('data-theme') === 'dark'
+  const nextTheme = isDark ? 'light' : 'dark'
 
   document.querySelectorAll<HTMLElement>('.puzzle-tile').forEach(t => {
     t.style.willChange = 'transform'
   })
 
-  html.setAttribute('data-theme', isDark ? 'light' : 'dark')
+  html.setAttribute('data-theme', nextTheme)
+  if (nextTheme === 'dark') {
+    html.classList.add('dark')
+  } else {
+    html.classList.remove('dark')
+  }
 
   setTimeout(() => {
     document.querySelectorAll<HTMLElement>('.puzzle-tile').forEach(t => {

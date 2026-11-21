@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
-import { Toggle } from '../components/ui/Toggle'
 import { useToast } from '../components/ui/ToastContext'
 import { createPoll } from '../api/polls'
 import { RoomSharePass } from '../components/polls/RoomSharePass'
@@ -19,6 +18,9 @@ import {
   Clock,
   Eye,
   Check,
+  Layers,
+  ShieldCheck,
+  Users,
 } from 'lucide-react'
 
 export default function CreatePoll() {
@@ -125,6 +127,162 @@ export default function CreatePoll() {
   const broadcastPolicy = 'Native 60fps SSE Stream'
   const schedulePolicy = expiresAt ? 'Time-Gated Countdown' : 'Open-Ended Streaming'
 
+  // Common Reusable Voter Simulator Card
+  const renderSimulatorCard = () => (
+    <Card notched className="p-5 flex flex-col gap-4 border shadow-md">
+      <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border-hairline)' }}>
+        <div className="flex items-center gap-2">
+          <Eye size={16} style={{ color: 'var(--accent-text, var(--accent-primary))' }} />
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+              Live Voter Simulator
+            </h3>
+            <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+              Real-time participant preview
+            </span>
+          </div>
+        </div>
+        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">
+          INTERACTIVE
+        </span>
+      </div>
+
+      {/* Simulated Ballot Card */}
+      <div
+        className="p-4 rounded-xl border flex flex-col gap-3 shadow-inner"
+        style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
+      >
+        <div className="flex flex-col gap-1">
+          <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
+            Preview
+          </span>
+          <h4 className="font-bold text-sm leading-snug" style={{ color: 'var(--text-primary)' }}>
+            {title.trim() || 'Untitled Consensus Room'}
+          </h4>
+          {description.trim() && (
+            <p className="text-xs line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
+              {description}
+            </p>
+          )}
+        </div>
+
+        {/* Simulated Options List */}
+        <div className="flex flex-col gap-2 pt-1">
+          {options
+            .filter(opt => opt.trim().length > 0)
+            .slice(0, 5)
+            .map((opt, i) => {
+              const isChosen = simulatedSelected === opt
+              return (
+                <div
+                  key={i}
+                  onClick={() => setSimulatedSelected(opt)}
+                  className="relative p-2.5 rounded-lg border text-xs cursor-pointer transition-all flex items-center justify-between gap-2"
+                  style={{
+                    background: isChosen ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                    borderColor: isChosen ? 'var(--accent-primary)' : 'var(--border-hairline)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] border font-mono shrink-0"
+                      style={{
+                        background: isChosen ? 'var(--accent-primary)' : 'transparent',
+                        borderColor: isChosen ? 'var(--accent-primary)' : 'var(--border-hairline)',
+                        color: isChosen ? '#FFFFFF' : 'var(--text-secondary)',
+                      }}
+                    >
+                      {isChosen ? <Check size={10} strokeWidth={3} /> : i + 1}
+                    </div>
+                    <span className="truncate">{opt}</span>
+                  </div>
+                  <span className="text-[10px] font-mono tabular opacity-60">
+                    {isChosen ? '100%' : '0%'}
+                  </span>
+                </div>
+              )
+            })}
+        </div>
+      </div>
+    </Card>
+  )
+
+  // Reusable Novel Pilot/Beacon Button Tile
+  const renderPilotTile = ({
+    title,
+    subtitle,
+    icon: Icon,
+    isActive,
+    onToggle,
+    activeLabel,
+    inactiveLabel,
+  }: {
+    title: string
+    subtitle: string
+    icon: React.ElementType
+    isActive: boolean
+    onToggle: () => void
+    activeLabel: string
+    inactiveLabel: string
+  }) => (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={`group w-full p-4 rounded-xl border text-left transition-all duration-200 select-none flex flex-col gap-2 relative overflow-hidden ${
+        isActive
+          ? 'shadow-md border-rose-500'
+          : 'opacity-85 hover:opacity-100 hover:border-slate-400 dark:hover:border-slate-600'
+      }`}
+      style={{
+        background: isActive ? 'var(--accent-soft)' : 'var(--surface-sunken)',
+        borderColor: isActive ? 'var(--accent-primary)' : 'var(--border-hairline)',
+      }}
+    >
+      {/* Top Beacon Header */}
+      <div className="flex items-center justify-between w-full">
+        <div className="flex items-center gap-2">
+          <div
+            className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${
+              isActive ? 'text-white border-rose-400' : 'text-slate-400 border-slate-500/20'
+            }`}
+            style={{
+              background: isActive ? 'var(--accent-primary)' : 'transparent',
+            }}
+          >
+            <Icon size={14} />
+          </div>
+          <span className="text-xs font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            {title}
+          </span>
+        </div>
+
+        {/* Illuminated Status Beacon */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span
+            className={`w-2 h-2 rounded-full transition-all ${
+              isActive
+                ? 'bg-rose-500 shadow-[0_0_8px_#F66151] animate-pulse'
+                : 'bg-slate-400/40'
+            }`}
+          />
+          <span
+            className={`text-[10px] font-mono font-bold tracking-wider uppercase transition-colors ${
+              isActive ? 'text-rose-500 dark:text-rose-400' : 'text-slate-400'
+            }`}
+          >
+            {isActive ? activeLabel : inactiveLabel}
+          </span>
+        </div>
+      </div>
+
+      {/* Explanatory Subtitle */}
+      <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+        {subtitle}
+      </p>
+    </button>
+  )
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-28">
       {/* Top Breadcrumb */}
@@ -147,13 +305,13 @@ export default function CreatePoll() {
 
       <form onSubmit={handleSubmit}>
         {/* ========================================================
-            DESKTOP 3-BAY FLIGHT DECK GRID
+            DESKTOP VIEW: 3-BAY BALANCED FLIGHT DECK (lg:grid)
             lg:grid-cols-[340px_minmax(0,1fr)_330px]
             ======================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)_330px] gap-6 items-start">
+        <div className="hidden lg:grid lg:grid-cols-[340px_minmax(0,1fr)_330px] gap-6 items-start">
 
           {/* ======================================================
-              LEFT WING: Governance & Telemetry Panel (Sticky Console)
+              LEFT WING: Governance Control Center (Symmetric Height)
               ====================================================== */}
           <div className="lg:sticky lg:top-24 flex flex-col gap-4">
             <Card notched className="p-6 flex flex-col gap-5 border shadow-md">
@@ -164,12 +322,12 @@ export default function CreatePoll() {
                     Governance Engine
                   </h3>
                   <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                    Telemetry & Access Policies
+                    Tactile Access Policies & Controls
                   </span>
                 </div>
               </div>
 
-              {/* Engine Mode Readout */}
+              {/* Active Ingestion Telemetry Box */}
               <div
                 className="p-3.5 rounded-xl border flex flex-col gap-2.5 text-xs"
                 style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
@@ -195,46 +353,46 @@ export default function CreatePoll() {
                 </div>
               </div>
 
-              {/* Toggles */}
-              <div className="flex flex-col gap-4 pt-1">
-                {/* Allow Multiple */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Multi-Selection
-                    </span>
-                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                      Allow choosing multiple options
-                    </span>
-                  </div>
-                  <Toggle checked={allowMultiple} onChange={setAllowMultiple} />
-                </div>
+              {/* Novel Illuminated Pilot / Beacon Tiles (Pressed = Lights Up!) */}
+              <div className="flex flex-col gap-3 pt-1">
+                {/* 1. Multi-Selection Tile */}
+                {renderPilotTile({
+                  title: 'Multi-Selection',
+                  subtitle: allowMultiple
+                    ? 'Accumulator: Voters can pick several choices.'
+                    : 'Atomic: Instant single-choice swap.',
+                  icon: Layers,
+                  isActive: allowMultiple,
+                  onToggle: () => setAllowMultiple(!allowMultiple),
+                  activeLabel: 'MULTIPLE',
+                  inactiveLabel: 'SINGLE',
+                })}
 
-                {/* Auth Required */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Require Sign-In
-                    </span>
-                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                      Disallow guest voting
-                    </span>
-                  </div>
-                  <Toggle checked={authRequired} onChange={setAuthRequired} />
-                </div>
+                {/* 2. Voter Sign-In Guard Tile */}
+                {renderPilotTile({
+                  title: 'Voter Authentication',
+                  subtitle: authRequired
+                    ? 'Verified: Requires OAuth (Google/GitHub/Shomei).'
+                    : 'Open Quorum: Instant guest voting via fingerprinting.',
+                  icon: ShieldCheck,
+                  isActive: authRequired,
+                  onToggle: () => setAuthRequired(!authRequired),
+                  activeLabel: 'OAUTH REQ',
+                  inactiveLabel: 'OPEN GUEST',
+                })}
 
-                {/* Show Voters */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      Public Audit Trail
-                    </span>
-                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                      Publish voter usernames
-                    </span>
-                  </div>
-                  <Toggle checked={showVoters} onChange={setShowVoters} />
-                </div>
+                {/* 3. Public Voter Audit Trail Tile */}
+                {renderPilotTile({
+                  title: 'Public Audit Trail',
+                  subtitle: showVoters
+                    ? 'Transparent: Voter roster visible in analytics.'
+                    : 'Secret Ballot: Total votes only; voter identities kept private.',
+                  icon: Users,
+                  isActive: showVoters,
+                  onToggle: () => setShowVoters(!showVoters),
+                  activeLabel: 'PUBLIC',
+                  inactiveLabel: 'ANONYMOUS',
+                })}
               </div>
 
               {/* Schedule Controls */}
@@ -448,94 +606,169 @@ export default function CreatePoll() {
               ====================================================== */}
           <div className="lg:sticky lg:top-24 flex flex-col gap-6">
             {/* Live Voter Simulator */}
-            <Card notched className="p-5 flex flex-col gap-4 border shadow-md">
-              <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border-hairline)' }}>
-                <div className="flex items-center gap-2">
-                  <Eye size={16} style={{ color: 'var(--accent-text, var(--accent-primary))' }} />
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
-                      Live Voter Simulator
-                    </h3>
-                    <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
-                      Real-time participant preview
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">
-                  INTERACTIVE
-                </span>
-              </div>
+            {renderSimulatorCard()}
 
-              {/* Simulated Ballot Card */}
-              <div
-                className="p-4 rounded-xl border flex flex-col gap-3 shadow-inner"
-                style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
-              >
-                <div className="flex flex-col gap-1">
-                  <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-                    Preview
-                  </span>
-                  <h4 className="font-bold text-sm leading-snug" style={{ color: 'var(--text-primary)' }}>
-                    {title.trim() || 'Untitled Consensus Room'}
-                  </h4>
-                  {description.trim() && (
-                    <p className="text-xs line-clamp-2" style={{ color: 'var(--text-secondary)' }}>
-                      {description}
-                    </p>
-                  )}
-                </div>
-
-                {/* Simulated Options List */}
-                <div className="flex flex-col gap-2 pt-1">
-                  {options
-                    .filter(opt => opt.trim().length > 0)
-                    .slice(0, 5)
-                    .map((opt, i) => {
-                      const isChosen = simulatedSelected === opt
-                      return (
-                        <div
-                          key={i}
-                          onClick={() => setSimulatedSelected(opt)}
-                          className="relative p-2.5 rounded-lg border text-xs cursor-pointer transition-all flex items-center justify-between gap-2"
-                          style={{
-                            background: isChosen ? 'var(--accent-soft)' : 'var(--surface-elevated)',
-                            borderColor: isChosen ? 'var(--accent-primary)' : 'var(--border-hairline)',
-                            color: 'var(--text-primary)',
-                          }}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div
-                              className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] border font-mono shrink-0"
-                              style={{
-                                background: isChosen ? 'var(--accent-primary)' : 'transparent',
-                                borderColor: isChosen ? 'var(--accent-primary)' : 'var(--border-hairline)',
-                                color: isChosen ? '#FFFFFF' : 'var(--text-secondary)',
-                              }}
-                            >
-                              {isChosen ? <Check size={10} strokeWidth={3} /> : i + 1}
-                            </div>
-                            <span className="truncate">{opt}</span>
-                          </div>
-                          <span className="text-[10px] font-mono tabular opacity-60">
-                            {isChosen ? '100%' : '0%'}
-                          </span>
-                        </div>
-                      )
-                    })}
-                </div>
-              </div>
-            </Card>
-
-            {/* Pre-Flight Room Pass Preview */}
+            {/* Pre-Flight Room Pass Preview (Visually locked until published) */}
             <RoomSharePass
               pollId="PREFLIGHT-ROOM"
               pollTitle={title.trim() || 'Your Consensus Room'}
               totalVotes={0}
               isInline
+              isPreflight
             />
           </div>
 
         </div>
+
+        {/* ========================================================
+            MOBILE VIEW: CLEAN STREAMLINED FORM (< lg)
+            Simple form flow with live poll preview visible!
+            ======================================================== */}
+        <div className="block lg:hidden flex flex-col gap-6">
+          {/* Main Mobile Form Card */}
+          <Card notched className="p-6 flex flex-col gap-6 border shadow-lg">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
+                New Room
+              </span>
+              <h1 className="text-2xl font-extrabold mt-1 tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                Author Consensus Room
+              </h1>
+            </div>
+
+            {/* Title & Description */}
+            <div className="flex flex-col gap-4">
+              <Input
+                label="Room Title *"
+                placeholder="e.g. Which consensus mechanism to deploy?"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                error={errors.title}
+                className="font-medium text-base"
+              />
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold tracking-wide uppercase" style={{ color: 'var(--text-secondary)' }}>
+                  Description (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Provide context for voters..."
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg outline-none border"
+                  style={{
+                    background: 'var(--surface-elevated)',
+                    borderColor: 'var(--border-hairline)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Options List */}
+            <div className="flex flex-col gap-3 border-t pt-4" style={{ borderColor: 'var(--border-hairline)' }}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+                  Choices ({options.length}/50)
+                </span>
+                {errors.options && (
+                  <span className="text-xs text-rose-500">{errors.options}</span>
+                )}
+              </div>
+
+              {options.map((option, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-2 p-2 rounded-lg border"
+                  style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)' }}
+                >
+                  <span className="text-xs font-mono opacity-50 px-1">{index + 1}</span>
+                  <input
+                    type="text"
+                    placeholder={`Option ${index + 1}`}
+                    value={option}
+                    onChange={e => handleOptionChange(index, e.target.value)}
+                    className="w-full bg-transparent text-sm font-medium outline-none"
+                    style={{ color: 'var(--text-primary)' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveOption(index)}
+                    disabled={options.length <= 2}
+                    className="p-1 text-rose-500 disabled:opacity-30"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleAddOption}
+                className="w-full gap-1.5 justify-center border-dashed py-2"
+              >
+                <Plus size={14} />
+                <span>Add Choice</span>
+              </Button>
+            </div>
+          </Card>
+
+          {/* Prominent Live Poll Preview Card on Mobile (Visible so voters see what's going on!) */}
+          {renderSimulatorCard()}
+
+          {/* Mobile Governance Pilot Controls */}
+          <Card notched className="p-5 flex flex-col gap-4 border shadow-sm">
+            <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
+              Room Governance Policies
+            </span>
+
+            <div className="flex flex-col gap-2.5">
+              {renderPilotTile({
+                title: 'Multi-Selection',
+                subtitle: allowMultiple ? 'Voters can pick multiple options.' : 'Single-choice instant swap.',
+                icon: Layers,
+                isActive: allowMultiple,
+                onToggle: () => setAllowMultiple(!allowMultiple),
+                activeLabel: 'ON',
+                inactiveLabel: 'OFF',
+              })}
+
+              {renderPilotTile({
+                title: 'Require Sign-In',
+                subtitle: authRequired ? 'Verified OAuth accounts only.' : 'Guest voting allowed.',
+                icon: ShieldCheck,
+                isActive: authRequired,
+                onToggle: () => setAuthRequired(!authRequired),
+                activeLabel: 'ON',
+                inactiveLabel: 'OFF',
+              })}
+
+              {renderPilotTile({
+                title: 'Public Audit Trail',
+                subtitle: showVoters ? 'Voter usernames published.' : 'Anonymous secret voting.',
+                icon: Users,
+                isActive: showVoters,
+                onToggle: () => setShowVoters(!showVoters),
+                activeLabel: 'ON',
+                inactiveLabel: 'OFF',
+              })}
+            </div>
+          </Card>
+
+          {/* Big Publish Action Button */}
+          <Button
+            type="submit"
+            size="lg"
+            isLoading={isSubmitting}
+            className="w-full py-3.5 shadow-lg shadow-rose-900/20"
+          >
+            Publish Consensus Room
+          </Button>
+        </div>
+
       </form>
     </div>
   )

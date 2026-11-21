@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { Check, Copy, Maximize2, X, Users, Sparkles, Radio } from 'lucide-react'
+import { Check, Copy, Maximize2, X, Users, Sparkles, Radio, Lock } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 
@@ -11,6 +11,7 @@ interface RoomSharePassProps {
   isOpen?: boolean
   onClose?: () => void
   isInline?: boolean
+  isPreflight?: boolean
 }
 
 export const RoomSharePass: React.FC<RoomSharePassProps> = ({
@@ -20,6 +21,7 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
   isOpen = false,
   onClose,
   isInline = false,
+  isPreflight = false,
 }) => {
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedId, setCopiedId] = useState(false)
@@ -29,15 +31,17 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
     ? `${window.location.origin}/polls/${pollId}`
     : `/polls/${pollId}`
 
-  const shortId = pollId.slice(0, 8).toUpperCase()
+  const shortId = isPreflight ? 'PREFLIGHT' : pollId.slice(0, 8).toUpperCase()
 
   const handleCopyLink = () => {
+    if (isPreflight) return
     navigator.clipboard.writeText(shareUrl)
     setCopiedLink(true)
     setTimeout(() => setCopiedLink(false), 2200)
   }
 
   const handleCopyId = () => {
+    if (isPreflight) return
     navigator.clipboard.writeText(pollId)
     setCopiedId(true)
     setTimeout(() => setCopiedId(false), 2200)
@@ -64,20 +68,22 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
       <div className="flex flex-col items-center gap-1.5 w-full">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide"
           style={{ background: 'var(--accent-soft)', color: 'var(--accent-text, var(--accent-primary))' }}>
-          <Sparkles size={12} />
-          <span>Consensus Room Pass</span>
+          {isPreflight ? <Lock size={12} /> : <Sparkles size={12} />}
+          <span>{isPreflight ? 'Pre-Flight Room Pass · Standby' : 'Consensus Room Pass'}</span>
         </div>
         <h3 className="text-lg font-bold line-clamp-1 max-w-sm" style={{ color: 'var(--text-primary)' }}>
           {pollTitle || 'Consensus Room'}
         </h3>
         <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-          Scan with mobile camera or share link for instant real-time voting.
+          {isPreflight
+            ? 'Scan & share links activate automatically when room is published.'
+            : 'Scan with mobile camera or share link for instant real-time voting.'}
         </p>
       </div>
 
-      {/* Branded QR Box */}
+      {/* Branded QR Box with Locked Overlay if Preflight */}
       <div
-        className="relative p-4 rounded-2xl border shadow-lg transition-transform hover:scale-[1.02]"
+        className="relative p-4 rounded-2xl border shadow-lg transition-transform hover:scale-[1.02] overflow-hidden"
         style={{
           background: '#FFFFFF',
           borderColor: 'var(--border-hairline)',
@@ -107,6 +113,21 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
             C
           </div>
         </div>
+
+        {/* Locked Frost Overlay for Preflight Mode */}
+        {isPreflight && (
+          <div className="absolute inset-0 rounded-2xl backdrop-blur-[2.5px] bg-slate-950/70 flex flex-col items-center justify-center p-3 text-center border border-amber-500/40 animate-in fade-in duration-200">
+            <div className="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center mb-1.5 border border-amber-500/30">
+              <Lock size={18} className="text-amber-400" />
+            </div>
+            <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+              Locked Until Publish
+            </span>
+            <span className="text-[10px] text-slate-300 mt-0.5 leading-tight max-w-[130px]">
+              Full QR & room code activate on publish
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Room ID Chip + Actions */}
@@ -114,16 +135,18 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
         <div
           onClick={handleCopyId}
           role="button"
-          tabIndex={0}
-          className="flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs cursor-pointer hover:border-amber-500/50 transition-colors"
+          tabIndex={isPreflight ? -1 : 0}
+          className={`flex items-center justify-between px-3 py-1.5 rounded-lg border text-xs transition-colors ${
+            isPreflight ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500/50'
+          }`}
           style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
         >
           <span className="text-[11px] font-mono tracking-wider font-semibold" style={{ color: 'var(--text-secondary)' }}>
             ROOM #{shortId}
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-            {copiedId ? <Check size={12} /> : <Copy size={12} />}
-            {copiedId ? 'Copied' : 'Copy ID'}
+            {isPreflight ? <Lock size={11} /> : copiedId ? <Check size={12} /> : <Copy size={12} />}
+            {isPreflight ? 'Locked' : copiedId ? 'Copied' : 'Copy ID'}
           </span>
         </div>
 
@@ -133,28 +156,41 @@ export const RoomSharePass: React.FC<RoomSharePassProps> = ({
             variant="primary"
             size="sm"
             onClick={handleCopyLink}
-            className="w-full gap-1.5 justify-center py-2 text-xs"
+            disabled={isPreflight}
+            className={`w-full gap-1.5 justify-center py-2 text-xs ${isPreflight ? 'opacity-50 cursor-not-allowed' : ''}`}
+            title={isPreflight ? 'Publish room first to unlock link' : 'Copy room link'}
           >
-            {copiedLink ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
+            {copiedLink ? <Check size={14} /> : isPreflight ? <Lock size={12} /> : <Copy size={14} />}
+            <span>{isPreflight ? 'Link Locked' : copiedLink ? 'Copied!' : 'Copy Link'}</span>
           </Button>
 
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => setIsProjectorMode(true)}
-            className="w-full gap-1.5 justify-center py-2 text-xs"
+            onClick={() => !isPreflight && setIsProjectorMode(true)}
+            disabled={isPreflight}
+            className={`w-full gap-1.5 justify-center py-2 text-xs ${isPreflight ? 'opacity-50 cursor-not-allowed' : ''}`}
+            title={isPreflight ? 'Publish room first to unlock projector' : 'Open Projector View'}
           >
-            <Maximize2 size={13} />
-            <span>Projector</span>
+            {isPreflight ? <Lock size={12} /> : <Maximize2 size={13} />}
+            <span>{isPreflight ? 'Locked' : 'Projector'}</span>
           </Button>
         </div>
       </div>
 
-      {/* Live Active Stream Indicator */}
+      {/* Live Active Stream Indicator / Preflight Status */}
       <div className="flex items-center gap-2 text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-        <span className="w-2 h-2 rounded-full animate-ping" style={{ background: 'var(--status-live)' }} />
-        <span>Live SSE Sync Active · {totalVotes} votes cast</span>
+        {isPreflight ? (
+          <>
+            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span>Standby Mode · Room Activates on Publish</span>
+          </>
+        ) : (
+          <>
+            <span className="w-2 h-2 rounded-full animate-ping" style={{ background: 'var(--status-live)' }} />
+            <span>Live SSE Sync Active · {totalVotes} votes cast</span>
+          </>
+        )}
       </div>
     </div>
   )
