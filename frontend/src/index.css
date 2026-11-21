@@ -18,7 +18,7 @@
   --tile-seam-light: rgba(255, 255, 255, 0.65);
   --tile-seam-shadow: rgba(120, 80, 50, 0.16);
   --text-primary: #0F172A;         /* Deep high-contrast slate-900 ink */
-  --text-secondary: #334155;       /* Slate-700 (high contrast 7.5:1 on white) */
+  --text-secondary: #1E293B;       /* Deep slate-800 for maximum readability (10:1 contrast on light vista) */
   --accent-primary: #F66151;       /* Light Mode Locked: Warm Coral Red */
   --accent-text: #DC2626;          /* High-contrast red for text on light backgrounds (5.5:1 ratio) */
   --accent-soft: rgba(246, 97, 81, 0.12);
