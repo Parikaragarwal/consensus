@@ -66,7 +66,7 @@ export default function Analytics() {
   if (loading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
@@ -74,7 +74,7 @@ export default function Analytics() {
   if (!data) {
     return (
       <div className="max-w-md mx-auto pt-32 px-4 text-center">
-        <AlertCircle size={40} className="mx-auto text-amber-500 mb-4" />
+        <AlertCircle size={40} className="mx-auto text-indigo-500 mb-4" />
         <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
           Analytics Unavailable
         </h2>

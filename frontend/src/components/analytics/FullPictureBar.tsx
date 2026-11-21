@@ -6,14 +6,14 @@ export interface FullPictureBarProps {
   totalVotes: number
 }
 
-// 4 distinct signature hues cycling
+// 4 distinct signature hues cycling (Celestial Indigo, Solarium Gold, Emerald, Azure)
 const SEGMENT_COLORS = [
-  '#D96B1E', // sunlit burnt amber
-  '#D49A2A', // warm ochre highlight
-  '#1E8E6E', // botanical emerald / sage
-  '#3B82F6', // slate blue
-  '#8B5CF6', // purple accent if >4 options
-  '#EC4899', // rose accent if >5 options
+  '#4338CA', // celestial royal indigo
+  '#D97706', // warm solarium ochre gold
+  '#059669', // botanical emerald
+  '#0284C7', // sapphire slate azure
+  '#7C3AED', // astral violet if >4 options
+  '#E11D48', // rose quartz if >5 options
 ]
 
 export const FullPictureBar: React.FC<FullPictureBarProps> = ({ options, totalVotes }) => {

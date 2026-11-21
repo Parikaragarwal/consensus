@@ -142,7 +142,7 @@ export default function Profile() {
 
         {loading ? (
           <div className="py-12 flex justify-center">
-            <div className="w-6 h-6 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : history.length === 0 ? (
           <Card className="p-12 text-center flex flex-col items-center gap-3">
@@ -164,7 +164,7 @@ export default function Profile() {
             {history.map((item, idx) => (
               <Card
                 key={idx}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-amber-500/30 transition-colors"
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-indigo-500/30 transition-colors"
               >
                 <div className="flex flex-col gap-1 min-w-0">
                   <span className="text-[11px] font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>

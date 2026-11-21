@@ -27,8 +27,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           className={clsx(
             'w-full px-3.5 py-2.5 text-sm rounded-lg outline-none transition-all duration-150',
-            'border focus:ring-2 focus:ring-amber-500/20',
-            error ? 'border-red-500/60' : 'focus:border-amber-500',
+            'border focus:ring-2 focus:ring-indigo-500/20',
+            error ? 'border-red-500/60' : 'focus:border-indigo-500',
             className
           )}
           style={{

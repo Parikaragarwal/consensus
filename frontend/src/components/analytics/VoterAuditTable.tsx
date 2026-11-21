@@ -62,7 +62,7 @@ export const VoterAuditTable: React.FC<VoterAuditTableProps> = ({
               setSearchTerm(e.target.value)
               setPage(1)
             }}
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg outline-none border focus:ring-2 focus:ring-amber-500/20"
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg outline-none border focus:ring-2 focus:ring-indigo-500/20"
             style={{
               background: 'var(--surface-elevated)',
               borderColor: 'var(--border-hairline)',
