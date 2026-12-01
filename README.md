@@ -152,10 +152,8 @@ Consensus is a full-stack, event-driven polling and survey platform engineered i
 ```text
 consensus/
 ├── docker-compose.yml              # Local PostgreSQL 16 + Redis 7 services
-├── .env.example                    # Global monorepo environment template
 ├── backend/
 │   ├── pyproject.toml              # uv / PEP 621 dependencies & pytest config
-│   ├── .env.example                # Backend environment template
 │   ├── src/consensus/
 │   │   ├── main.py                 # FastAPI app, lifespan (flusher + SSE), /health
 │   │   ├── core/                   # Config, asyncpg engine, Redis pool, security/hashing
@@ -170,7 +168,6 @@ consensus/
 │       └── load_test.py            # High-concurrency async burst benchmark
 └── frontend/
     ├── package.json
-    ├── .env.example
     └── src/
         ├── api/                    # Fetch client, auth, polls, surveys, users APIs
         ├── hooks/                  # useAuth, usePollStream (rAF-batched EventSource)
@@ -193,9 +190,16 @@ docker compose up -d
 ```
 
 ### 2. Configure Environment Variables
+Create a `.env` file in the repository root with your local database, Redis, session secret, and OAuth credentials:
 ```bash
-cp .env.example .env
-# Fill in your local secrets and OAuth client credentials if testing OAuth flows
+DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/consensus
+REDIS_URL=redis://localhost:6379/0
+FINGERPRINT_SALT=your-32-char-salt
+SECRET_KEY=your-32-char-session-secret
+ENVIRONMENT=development
+APP_BASE_URL=http://localhost:8000
+FRONTEND_URL=http://localhost:5173
+VITE_API_URL=http://localhost:8000
 ```
 
 ### 3. Run the Backend API
