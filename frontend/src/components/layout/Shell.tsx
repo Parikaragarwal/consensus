@@ -19,7 +19,7 @@ export default function Shell({ children }: ShellProps) {
       {/* Fixed background */}
       <PuzzleBackdrop />
 
-      {/* Protective contrast veil over the jigsaw landscape */}
+      {/* Veil */}
       <div
         className={isFocusMode ? 'focus-mode' : ''}
         style={{
@@ -27,8 +27,6 @@ export default function Shell({ children }: ShellProps) {
           inset: 0,
           zIndex: 1,
           pointerEvents: 'none',
-          background: isFocusMode ? 'var(--bg-veil-focus)' : 'var(--bg-veil)',
-          transition: 'background 0.25s ease',
         }}
       />
 

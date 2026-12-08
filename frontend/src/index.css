@@ -9,22 +9,19 @@
 :root {
   color-scheme: light;
   --bg-base: #FBF9F5;
-  /* Balanced veil so landscape is visible while hero text contrast exceeds WCAG AA/AAA */
-  --bg-veil: rgba(251, 249, 245, 0.72);
-  --bg-veil-focus: rgba(251, 249, 245, 0.86);
-  --surface-card: rgba(255, 255, 255, 0.95);
+  /* Balanced veil so landscape is visible while card & text contrast is protected */
+  --bg-veil: rgba(251, 249, 245, 0.65);
+  --surface-card: rgba(255, 255, 255, 0.94);
   --surface-elevated: #FFFFFF;
   --surface-sunken: #F1EFEA;
-  --border-hairline: rgba(15, 23, 42, 0.14);
-  --border-control: rgba(15, 23, 42, 0.26);
+  --border-hairline: rgba(246, 97, 81, 0.22);
   --tile-seam-light: rgba(255, 255, 255, 0.65);
   --tile-seam-shadow: rgba(120, 80, 50, 0.16);
-  --text-primary: #090F1D;         /* Crisp obsidian ink (>14:1 on light surfaces) */
-  --text-secondary: #1E293B;       /* Deep slate-800 (>10:1 contrast) */
+  --text-primary: #0F172A;         /* Deep high-contrast slate-900 ink */
+  --text-secondary: #1E293B;       /* Deep slate-800 for maximum readability (10:1 contrast on light vista) */
   --accent-primary: #F66151;       /* Light Mode Locked: Warm Coral Red */
-  --accent-cta: linear-gradient(135deg, #E24433 0%, #C8281D 100%);
-  --accent-text: #B91C1C;          /* High-contrast crimson for text on light backgrounds (6.4:1) */
-  --accent-soft: rgba(246, 97, 81, 0.14);
+  --accent-text: #DC2626;          /* High-contrast red for text on light backgrounds (5.5:1 ratio) */
+  --accent-soft: rgba(246, 97, 81, 0.12);
   --accent-gold: #B45309;          /* Deep Amber Gold */
   --accent-gold-soft: rgba(180, 83, 9, 0.14);
   --status-live: #047857;          /* High-contrast Botanical Emerald */
@@ -33,24 +30,21 @@
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg-base: #0B0E17;
-  --bg-veil: rgba(10, 13, 24, 0.68);
-  --bg-veil-focus: rgba(10, 13, 24, 0.84);
-  --surface-card: rgba(18, 24, 39, 0.94);
-  --surface-elevated: #172033;
-  --surface-sunken: #101727;
-  --border-hairline: rgba(255, 255, 255, 0.15);
-  --border-control: rgba(255, 255, 255, 0.28);
+  --bg-veil: rgba(11, 14, 23, 0.68);
+  --surface-card: rgba(19, 24, 38, 0.92);
+  --surface-elevated: #182032;
+  --surface-sunken: #111726;
+  --border-hairline: rgba(237, 51, 59, 0.24);
   --tile-seam-light: rgba(255, 255, 255, 0.18);
   --tile-seam-shadow: rgba(0, 0, 0, 0.45);
-  --text-primary: #F8FAFC;         /* Crisp moonlight off-white (>14:1 on dark slate) */
-  --text-secondary: #E2E8F0;       /* High-luminance Slate-200 (>10:1 on dark backgrounds) */
+  --text-primary: #FFFFFF;         /* Crisp moonlight pure white */
+  --text-secondary: #CBD5E1;       /* Slate-300 (high contrast 8.5:1 on dark slate) */
   --accent-primary: #ED333B;       /* Dark Mode Locked: Vivid Crimson Red */
-  --accent-cta: linear-gradient(135deg, #ED333B 0%, #C81E27 100%);
-  --accent-text: #FF8086;          /* Luminous high-contrast coral-red for text on dark surfaces */
-  --accent-soft: rgba(237, 51, 59, 0.20);
-  --accent-gold: #FBBF24;          /* High-contrast Celestial Gold */
-  --accent-gold-soft: rgba(251, 191, 36, 0.18);
-  --status-live: #34D399;          /* High-contrast Mint Emerald */
+  --accent-text: #FF6B72;          /* Luminous high-contrast red for text on dark backgrounds */
+  --accent-soft: rgba(237, 51, 59, 0.18);
+  --accent-gold: #F59E0B;          /* Celestial Lantern Gold */
+  --accent-gold-soft: rgba(245, 158, 11, 0.18);
+  --status-live: #10B981;          /* Mint Emerald */
 }
 
 /* ============================================================
@@ -66,29 +60,13 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  line-height: 1.6;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
-}
-
-h1, h2, h3, h4 {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-.hero-headline {
-  font-size: clamp(2.25rem, 1.45rem + 2.5vw, 3.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
 }
 
 .tabular {
