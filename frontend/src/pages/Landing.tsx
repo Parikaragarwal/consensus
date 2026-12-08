@@ -689,9 +689,11 @@ export default function Landing() {
           <span>· High-Concurrency Real-Time Polling Platform</span>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-6">
           <a href="#how-it-works" className="hover:underline">Architecture</a>
           <a href="#explore" className="hover:underline">Explore</a>
+          <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
+          <Link to="/terms" className="hover:underline">Terms of Service</Link>
           <Link to="/login" className="hover:underline">Sign In</Link>
         </div>
       </footer>

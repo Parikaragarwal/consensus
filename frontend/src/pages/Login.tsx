@@ -193,6 +193,16 @@ export default function Login() {
             </span>
             Polls marked with &quot;Guest Voting Allowed&quot; do not require authentication. You only need to sign in to create rooms or view your personal profile.
           </div>
+
+          <div className="flex items-center justify-center gap-4 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+            <Link to="/privacy" className="hover:underline">
+              Privacy &amp; Data Policy
+            </Link>
+            <span>·</span>
+            <Link to="/terms" className="hover:underline">
+              Terms of Service
+            </Link>
+          </div>
         </Card>
       </div>
     </div>
