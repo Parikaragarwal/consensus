@@ -19,25 +19,30 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary: {
-        background: 'var(--accent-primary)',
+        background: 'var(--accent-cta, var(--accent-primary))',
         color: '#FFFFFF',
-        fontWeight: '600',
-        textShadow: '0 1px 2px rgba(0, 0, 0, 0.32)',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.16)',
+        fontWeight: '700',
+        border: '1px solid rgba(255, 255, 255, 0.18)',
+        textShadow: '0 1px 2px rgba(0, 0, 0, 0.35)',
+        boxShadow: '0 6px 20px -4px rgba(220, 38, 38, 0.45)',
         letterSpacing: '0.01em',
       },
       secondary: {
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-hairline)',
+        background: 'var(--surface-elevated)',
+        border: '1.5px solid var(--border-control, var(--border-hairline))',
         color: 'var(--text-primary)',
+        fontWeight: '600',
+        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.08)',
       },
       ghost: {
         background: 'transparent',
-        color: 'var(--text-secondary)',
+        color: 'var(--text-primary)',
+        fontWeight: '600',
       },
       danger: {
         background: '#DC2626',
         color: '#FFFFFF',
+        fontWeight: '700',
       },
     }[variant]
 

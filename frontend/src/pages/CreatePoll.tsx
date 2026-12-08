@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
 import { Button } from '../components/ui/Button'
@@ -25,15 +25,21 @@ import {
 
 export default function CreatePoll() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { toast } = useToast()
 
+  const prefillTitle = searchParams.get('title') || ''
+  const prefillOptionsRaw = searchParams.get('options')
+  const initialOptions = prefillOptionsRaw
+    ? prefillOptionsRaw.split('||').map(o => o.trim()).filter(Boolean)
+    : ['Mango', 'Strawberry']
+
   // Form State
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState(prefillTitle)
   const [description, setDescription] = useState('')
-  const [options, setOptions] = useState<string[]>([
-    'Server-Sent Events (SSE) with rAF Batching',
-    'Bidirectional WebSockets with Channel Multiplexing',
-  ])
+  const [options, setOptions] = useState<string[]>(
+    initialOptions.length >= 2 ? initialOptions : ['Option 1', 'Option 2']
+  )
   const [allowMultiple, setAllowMultiple] = useState(false)
   const [authRequired, setAuthRequired] = useState(false)
   const [showVoters, setShowVoters] = useState(false)
