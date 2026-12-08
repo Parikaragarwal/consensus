@@ -27,9 +27,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         letterSpacing: '0.01em',
       },
       secondary: {
-        background: 'var(--surface-card)',
-        border: '1px solid var(--border-hairline)',
+        background: 'var(--surface-elevated)',
+        border: '1.5px solid var(--border-hairline)',
         color: 'var(--text-primary)',
+        fontWeight: '600',
+        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
       },
       ghost: {
         background: 'transparent',

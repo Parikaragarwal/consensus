@@ -9,14 +9,17 @@ import {
   Vote,
   ExternalLink,
   CheckCircle,
-  Puzzle,
-  TrendingUp,
-  Cpu,
+  QrCode,
+  RefreshCw,
   Layers,
   ChevronRight,
   BarChart3,
   Users,
   Lock,
+  PlusCircle,
+  Clock,
+  Check,
+  Maximize2,
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -28,14 +31,17 @@ export default function Landing() {
   const [joinInput, setJoinInput] = useState('')
   const [isValidId, setIsValidId] = useState(false)
 
-  // Interactive Live Preview Simulation State
+  // Interactive Live Preview Simulation State ("Favorite Fruit?")
   const [previewVotes, setPreviewVotes] = useState([
-    { id: '1', text: 'Server-Sent Events (SSE) with rAF Batching', count: 684, pct: 54.8 },
-    { id: '2', text: 'Bidirectional WebSockets with Channel Multiplexing', count: 362, pct: 29.0 },
-    { id: '3', text: 'HTTP/3 WebTransport Datagrams', count: 202, pct: 16.2 },
+    { id: '1', emoji: '🥭', text: 'Mango', count: 540 },
+    { id: '2', emoji: '🍓', text: 'Strawberry', count: 382 },
+    { id: '3', emoji: '🍎', text: 'Crisp Apple', count: 214 },
+    { id: '4', emoji: '🫐', text: 'Blueberry', count: 112 },
   ])
   const [userVotedOpt, setUserVotedOpt] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'realtime' | 'concurrency' | 'privacy'>('realtime')
+
+  const totalPreviewVotes = previewVotes.reduce((sum, item) => sum + item.count, 0)
 
   // UUID validation
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -53,36 +59,25 @@ export default function Landing() {
     const timer = setInterval(() => {
       setPreviewVotes(prev => {
         const randIndex = Math.floor(Math.random() * prev.length)
-        const updated = [...prev]
-        updated[randIndex] = {
-          ...updated[randIndex],
-          count: updated[randIndex].count + 1,
-        }
-        const total = updated.reduce((acc, curr) => acc + curr.count, 0)
-        return updated.map(item => ({
-          ...item,
-          pct: parseFloat(((item.count / total) * 100).toFixed(1)),
-        }))
+        return prev.map((item, idx) =>
+          idx === randIndex ? { ...item, count: item.count + 1 } : item
+        )
       })
     }, 3800)
     return () => clearInterval(timer)
   }, [])
 
+  // Mutable vote simulation: clicking another option swaps your vote atomically
   const handleSimulatedVote = (optionId: string) => {
-    setUserVotedOpt(optionId)
-    setPreviewVotes(prev => {
-      const updated = prev.map(opt => {
-        if (opt.id === optionId) {
-          return { ...opt, count: opt.count + 1 }
-        }
+    if (userVotedOpt === optionId) return
+    setPreviewVotes(prev =>
+      prev.map(opt => {
+        if (opt.id === optionId) return { ...opt, count: opt.count + 1 }
+        if (opt.id === userVotedOpt) return { ...opt, count: Math.max(0, opt.count - 1) }
         return opt
       })
-      const total = updated.reduce((acc, curr) => acc + curr.count, 0)
-      return updated.map(item => ({
-        ...item,
-        pct: parseFloat(((item.count / total) * 100).toFixed(1)),
-      }))
-    })
+    )
+    setUserVotedOpt(optionId)
   }
 
   const handleJoinSubmit = (e: React.FormEvent) => {
@@ -97,32 +92,32 @@ export default function Landing() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-28 flex flex-col gap-32">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-28 flex flex-col gap-28">
       {/* ========================================================
-          HERO SECTION: Impact Headline + Recessed Join + Tilted Card
+          HERO SECTION: Clear Product Pitch + Pushed CTAs + Tilted Fruit Poll Card
           ======================================================== */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center pt-4">
-        {/* Left Column: Mission & CTAs */}
+        {/* Left Column: Product Value & CTAs */}
         <div className="lg:col-span-7 flex flex-col gap-6">
           <div
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold w-fit tracking-wide"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold w-fit tracking-wide shadow-sm backdrop-blur-md"
             style={{
-              background: 'var(--accent-soft)',
+              background: 'var(--surface-elevated)',
               color: 'var(--accent-text, var(--accent-primary))',
               border: '1px solid var(--border-hairline)',
             }}
           >
             <Sparkles size={14} className="animate-spin-slow" />
-            <span>Real-Time Consensus Protocol · Sub-Millisecond Redis Engine</span>
+            <span>Live Polls, Surveys &amp; Real-Time Audience Results</span>
           </div>
 
           <h1
-            className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]"
+            className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]"
             style={{ color: 'var(--text-primary)' }}
           >
-            Where fragmented opinions assemble into{' '}
+            Create live polls &amp; surveys. Watch results snap into{' '}
             <span
-              className="italic font-serif decoration-amber-500/40 decoration-wavy underline"
+              className="font-extrabold decoration-amber-500/70 decoration-wavy underline underline-offset-8"
               style={{ color: 'var(--accent-text, var(--accent-primary))' }}
             >
               consensus
@@ -134,31 +129,41 @@ export default function Landing() {
             className="text-base sm:text-lg max-w-2xl leading-relaxed font-semibold"
             style={{ color: 'var(--text-secondary)' }}
           >
-            The high-concurrency polling engine engineered for atomic speed, native 60fps SSE streaming, and zero layout thrash. Like a sunlit jigsaw puzzle, every individual voice locks into place the split-second it is cast.
+            Launch a poll in seconds, share a QR code or short link, and see votes update live on every screen—with instant guest voting and real-time analytics built right in.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-1">
+          {/* Pushed, Clear-Affordance Product CTAs */}
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
             <Link to="/polls/new">
-              <Button size="lg" className="shadow-lg shadow-rose-900/20 gap-2">
-                <span>Launch a Room</span>
+              <Button size="lg" className="shadow-lg shadow-rose-900/25 gap-2 px-6">
+                <PlusCircle size={17} />
+                <span>Create a Poll</span>
                 <ArrowRight size={16} />
               </Button>
             </Link>
 
-            <a href="#how-it-works">
-              <Button variant="secondary" size="lg">
-                Explore The Architecture
+            <Link to="/surveys/new">
+              <Button variant="secondary" size="lg" className="gap-2">
+                <Layers size={16} />
+                <span>Create a Survey</span>
               </Button>
-            </a>
+            </Link>
+
+            <Link to="/profile">
+              <Button variant="secondary" size="lg" className="gap-2">
+                <BarChart3 size={16} />
+                <span>Analyze Polls</span>
+              </Button>
+            </Link>
           </div>
 
           {/* Recessed Join via Code/Link Socket */}
           <div className="pt-3 max-w-lg">
             <span
-              className="text-xs font-semibold uppercase tracking-wider block mb-2"
+              className="text-xs font-bold uppercase tracking-wider block mb-2"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Have a Room ID or Join Link?
+              Have a Poll ID or Join Link?
             </span>
             <form onSubmit={handleJoinSubmit} className="flex items-center gap-2">
               <div
@@ -167,13 +172,13 @@ export default function Landing() {
                   border: isValidId
                     ? '2px solid var(--accent-primary)'
                     : '2px dashed var(--border-hairline)',
-                  boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.05)',
+                  boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.06)',
                   background: 'var(--surface-elevated)',
                 }}
               >
                 <input
                   type="text"
-                  placeholder="Paste UUID (e.g. 848c773a-...)"
+                  placeholder="Paste Poll Link or UUID (e.g. 848c773a-...)"
                   value={joinInput}
                   onChange={e => setJoinInput(e.target.value)}
                   className="w-full px-4 py-2.5 text-xs sm:text-sm bg-transparent outline-none font-mono"
@@ -186,75 +191,88 @@ export default function Landing() {
                 variant={isValidId ? 'primary' : 'secondary'}
                 className="shrink-0"
               >
-                <span>Enter Room</span>
+                <span>Join Poll</span>
                 <ChevronRight size={15} />
               </Button>
             </form>
           </div>
         </div>
 
-        {/* Right Column: Tilted Hero Live Room Card */}
+        {/* Right Column: Tilted Hero Live Room Card (elevated avoids backdrop-filter rotation artifacts) */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div className="w-full max-w-md transform lg:rotate-2 hover:rotate-0 transition-transform duration-500 ease-out">
-            <Card notched className="p-6 sm:p-7 flex flex-col gap-5 shadow-2xl border-rose-500/20">
+          <div
+            className="w-full max-w-md lg:rotate-2 hover:rotate-0 transition-transform duration-300 ease-out"
+            style={{
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              willChange: 'transform',
+            }}
+          >
+            <Card notched elevated className="p-6 sm:p-7 flex flex-col gap-5 shadow-2xl border-rose-500/25">
               <div
                 className="flex items-center justify-between border-b pb-4"
                 style={{ borderColor: 'var(--border-hairline)' }}
               >
                 <div className="flex flex-col">
                   <span
-                    className="text-[11px] font-bold tracking-widest uppercase"
+                    className="text-[11px] font-bold tracking-widest uppercase font-mono"
                     style={{ color: 'var(--accent-text, var(--accent-primary))' }}
                   >
-                    LIVE ROOM · 1,248 VOICES
+                    LIVE DEMO · {totalPreviewVotes.toLocaleString()} VOTES
                   </span>
-                  <h3 className="font-bold text-sm sm:text-base mt-1" style={{ color: 'var(--text-primary)' }}>
-                    Preferred real-time state protocol for next-gen dashboards?
+                  <h3 className="font-extrabold text-base sm:text-lg mt-1" style={{ color: 'var(--text-primary)' }}>
+                    What is your favorite fruit?
                   </h3>
                 </div>
                 <Badge variant="live">LIVE</Badge>
               </div>
 
               {/* Interactive vote options */}
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5">
                 {previewVotes.map(opt => {
                   const isSelected = userVotedOpt === opt.id
+                  const pct = totalPreviewVotes > 0 ? parseFloat(((opt.count / totalPreviewVotes) * 100).toFixed(1)) : 0
                   return (
                     <div
                       key={opt.id}
                       onClick={() => handleSimulatedVote(opt.id)}
-                      className="p-3.5 rounded-xl border flex flex-col gap-2 cursor-pointer transition-all duration-200 select-none hover:scale-[1.01]"
+                      className="p-3.5 rounded-xl border flex flex-col gap-2 cursor-pointer transition-colors duration-150 select-none"
                       style={{
-                        background: isSelected ? 'var(--accent-soft)' : 'var(--surface-elevated)',
+                        background: isSelected ? 'var(--accent-soft)' : 'var(--surface-sunken)',
                         borderColor: isSelected ? 'var(--accent-primary)' : 'var(--border-hairline)',
                       }}
                     >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium truncate pr-2" style={{ color: 'var(--text-primary)' }}>
-                          {isSelected && '✓ '}
-                          {opt.text}
+                      <div className="flex items-center justify-between text-xs sm:text-sm">
+                        <span className="font-semibold flex items-center gap-2 truncate pr-2" style={{ color: 'var(--text-primary)' }}>
+                          <span aria-hidden="true">{opt.emoji}</span>
+                          <span>{opt.text}</span>
+                          {isSelected && <span className="text-xs font-bold" style={{ color: 'var(--accent-text)' }}>· Your Vote</span>}
                         </span>
-                        <span className="font-bold tabular shrink-0" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-                          {opt.pct}%
+                        <span className="font-bold font-mono tabular shrink-0" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
+                          {pct}%
                         </span>
                       </div>
-                      <LiveBar percentage={opt.pct} />
+                      <LiveBar percentage={pct} />
                     </div>
                   )
                 })}
               </div>
 
               <div
-                className="flex items-center justify-between pt-2 text-[11px]"
+                className="flex items-center justify-between pt-2 text-[11px] font-medium"
                 style={{ color: 'var(--text-secondary)' }}
               >
                 <span className="flex items-center gap-1.5">
                   <CheckCircle size={13} className="text-emerald-500 shrink-0" />
-                  Click an option to test real-time swap
+                  {userVotedOpt ? 'Vote locked! Click another fruit to swap' : 'Click any fruit to vote live'}
                 </span>
-                <span className="font-mono text-[10px] bg-rose-500/10 px-2 py-0.5 rounded text-rose-600 dark:text-rose-400 font-semibold">
-                  0.4ms Lua Ingestion
-                </span>
+                <Link
+                  to="/polls/new"
+                  className="font-mono text-[11px] font-bold hover:underline"
+                  style={{ color: 'var(--accent-text)' }}
+                >
+                  Create yours →
+                </Link>
               </div>
             </Card>
           </div>
@@ -262,174 +280,300 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          THE PHILOSOPHY: The Puzzle & Metaphor of Consensus
+          HOW IT WORKS: Visual 3-Step Flow Cards with Mini UI Snapshots
           ======================================================== */}
-      <section className="flex flex-col gap-12">
+      <section className="flex flex-col gap-10">
         <div className="text-center max-w-3xl mx-auto flex flex-col gap-3">
           <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-            The Philosophy of the Mosaic
+            How Consensus Works
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Every opinion is a piece. Together, the full picture.
+            From question to live results in 30 seconds.
           </h2>
-          <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            In traditional polling, votes are mere tallies buried in databases. In Consensus, every perspective is an interlocking piece that fits directly into a live, observable mosaic.
+          <p className="text-sm sm:text-base leading-relaxed font-medium" style={{ color: 'var(--text-secondary)' }}>
+            Built for classrooms, team standups, and live events—every vote locks into the live tally the moment it is cast.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="p-7 flex flex-col gap-4">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent-primary)' }}
-            >
-              <Puzzle size={24} />
+          {/* Step 1 */}
+          <Card className="p-6 flex flex-col justify-between gap-5 border-t-2" style={{ borderTopColor: 'var(--accent-primary)' }}>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
+                  style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                >
+                  STEP 01
+                </span>
+                <PlusCircle size={20} style={{ color: 'var(--accent-text)' }} />
+              </div>
+              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                Build in the 3-Bay Studio
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Add up to 50 options, configure single or multi-select rules, schedule open/close windows, and preview the ballot live.
+              </p>
             </div>
-            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-              1. The Fragmented Voice
-            </h3>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              In isolation, team members and communities hold scattered perspectives. Without rapid, reliable collection, decision-making defaults to loud intuition rather than evidence.
-            </p>
+
+            {/* Mini UI Preview */}
+            <div
+              className="p-3 rounded-xl border flex flex-wrap items-center gap-2 text-[11px] font-mono"
+              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+            >
+              <span className="px-2 py-0.5 rounded bg-rose-500/15 font-semibold" style={{ color: 'var(--accent-text)' }}>● Single-Choice</span>
+              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">Guest OK</span>
+              <span className="inline-flex items-center gap-1 opacity-80"><Clock size={11} /> Timer</span>
+            </div>
           </Card>
 
-          <Card className="p-7 flex flex-col gap-4">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg"
-              style={{ background: 'rgba(217, 119, 6, 0.12)', color: 'var(--accent-gold)' }}
-            >
-              <Zap size={24} />
+          {/* Step 2 */}
+          <Card className="p-6 flex flex-col justify-between gap-5 border-t-2" style={{ borderTopColor: 'var(--accent-gold)' }}>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
+                  style={{ background: 'var(--accent-gold-soft)', color: 'var(--accent-gold)' }}
+                >
+                  STEP 02
+                </span>
+                <QrCode size={20} style={{ color: 'var(--accent-gold)' }} />
+              </div>
+              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                Share QR or Projector View
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Every room gets a scannable QR Room Pass, a direct join link, and fullscreen Projector Mode so crowds join in one scan.
+              </p>
             </div>
-            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-              2. Atomic Synchronization
-            </h3>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Redis Lua scripts execute vote counts, swaps, and rollbacks in single memory ticks (under 1ms). Even during flash vote storms with thousands of simultaneous voters, zero race conditions occur.
-            </p>
+
+            {/* Mini UI Preview */}
+            <div
+              className="p-3 rounded-xl border flex items-center justify-between gap-2 text-[11px] font-mono"
+              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+            >
+              <span className="truncate opacity-85">consensus.parikar.in/polls/848c</span>
+              <span className="px-2 py-0.5 rounded font-bold shrink-0" style={{ background: 'var(--accent-gold-soft)', color: 'var(--accent-gold)' }}>
+                QR Ready
+              </span>
+            </div>
           </Card>
 
-          <Card className="p-7 flex flex-col gap-4">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg"
-              style={{ background: 'rgba(5, 150, 105, 0.12)', color: 'var(--status-live)' }}
-            >
-              <Layers size={24} />
+          {/* Step 3 */}
+          <Card className="p-6 flex flex-col justify-between gap-5 border-t-2" style={{ borderTopColor: 'var(--status-live)' }}>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
+                  style={{ background: 'rgba(16, 185, 129, 0.14)', color: 'var(--status-live)' }}
+                >
+                  STEP 03
+                </span>
+                <BarChart3 size={20} style={{ color: 'var(--status-live)' }} />
+              </div>
+              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                Watch &amp; Analyze Live
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Results stream live without refreshing. Pause or reopen rooms anytime, inspect unique voter counts, and audit breakdowns.
+              </p>
             </div>
-            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-              3. The Assembled Truth
-            </h3>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Through GPU-accelerated Server-Sent Events, the live chart transforms before your eyes without layout jank or reflows. The fragmented mosaic snaps cleanly into consensus.
-            </p>
+
+            {/* Mini Quorum Mosaic Strip Preview */}
+            <div
+              className="p-3 rounded-xl border flex flex-col gap-2"
+              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5">
+                <div className="h-full bg-rose-500 rounded-l-full" style={{ width: '54%' }} />
+                <div className="h-full bg-amber-500" style={{ width: '31%' }} />
+                <div className="h-full bg-emerald-500 rounded-r-full" style={{ width: '15%' }} />
+              </div>
+              <div className="flex justify-between text-[10px] font-mono font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                <span>54% Option A</span>
+                <span>31% B</span>
+                <span>15% C</span>
+              </div>
+            </div>
           </Card>
         </div>
       </section>
 
       {/* ========================================================
-          CORE ARCHITECTURAL PILLARS (What All We Offer)
+          BENTO CAPABILITIES SHOWCASE (Structured Asymmetric Layout)
           ======================================================== */}
-      <section id="how-it-works" className="flex flex-col gap-12">
+      <section id="how-it-works" className="flex flex-col gap-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-6" style={{ borderColor: 'var(--border-hairline)' }}>
           <div>
             <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-              Engineering Precision
+              Everything Included
             </span>
             <h2 className="text-3xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>
-              Engineered for Speed, Reliability & Privacy
+              Simple for Everyday Questions. Built for Crowds.
             </h2>
           </div>
-          <p className="text-xs sm:text-sm max-w-md" style={{ color: 'var(--text-secondary)' }}>
-            We redesigned polling from the network socket up to eliminate database bottlenecks, stale websockets, and voter fraud.
+          <p className="text-xs sm:text-sm max-w-md font-medium" style={{ color: 'var(--text-secondary)' }}>
+            Effortless UX on top, powered by an ultra-fast Redis &amp; SSE streaming engine so big audiences never hit slowdowns.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Card className="p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-indigo-500 bg-indigo-500/10">
-              <Cpu size={20} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Spotlight Card 1 (7 cols): QR Pass & Projector Mode */}
+          <Card notched className="lg:col-span-7 p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div className="flex flex-col gap-3 flex-1">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
+                <QrCode size={16} />
+                <span>Room Share Pass</span>
+              </div>
+              <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
+                Instant QR Code &amp; Fullscreen Projector Mode
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Throw your poll onto an auditorium screen or projector in one click. Attendees scan from their seat and watch the live vote counter climb together.
+              </p>
+              <div className="pt-1">
+                <Link to="/polls/new" className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline" style={{ color: 'var(--accent-text)' }}>
+                  <span>Create a room with QR pass</span>
+                  <ArrowRight size={13} />
+                </Link>
+              </div>
             </div>
-            <h4 className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-              Sub-Millisecond Redis Lua Ingestion
-            </h4>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Votes are recorded and verified atomically in Redis in-memory tables. Batches are flushed asynchronously to PostgreSQL in background worker intervals.
-            </p>
+
+            {/* Clean static mini Projector Pass graphic */}
+            <div
+              className="w-full sm:w-48 shrink-0 p-4 rounded-xl border flex flex-col items-center gap-2.5 text-center"
+              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="w-16 h-16 rounded-lg bg-white p-2 flex items-center justify-center shadow-sm">
+                <QrCode size={48} className="text-slate-900" />
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: 'var(--status-live)' }}>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>248 LIVE VOTERS</span>
+              </div>
+              <span
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold"
+                style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+              >
+                <Maximize2 size={10} />
+                Projector Mode
+              </span>
+            </div>
           </Card>
 
-          <Card className="p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-emerald-500 bg-emerald-500/10">
-              <Radio size={20} />
+          {/* Spotlight Card 2 (5 cols): Zero-Misclick Atomic Vote Swaps */}
+          <Card className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div className="flex flex-col gap-3">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+                <RefreshCw size={16} />
+                <span>Mutable Votes</span>
+              </div>
+              <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
+                Change Your Mind Safely
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Clicked the wrong option? Tap another choice anytime—your previous vote swaps cleanly in memory with zero double-counting.
+              </p>
             </div>
-            <h4 className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-              60fps Native SSE Streaming
-            </h4>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              No heavy websocket handshakes or client reconnection loops. Unidirectional Server-Sent Events push delta frames buffered via requestAnimationFrame.
-            </p>
+
+            <div
+              className="p-3.5 rounded-xl border flex items-center justify-between gap-2 text-xs font-mono"
+              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
+            >
+              <span className="line-through opacity-55">🍎 Apple (-1)</span>
+              <ArrowRight size={14} style={{ color: 'var(--accent-text)' }} />
+              <span className="font-bold flex items-center gap-1" style={{ color: 'var(--status-live)' }}>
+                <Check size={13} /> 🥭 Mango (+1)
+              </span>
+            </div>
           </Card>
 
-          <Card className="p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-amber-500 bg-amber-500/10">
-              <TrendingUp size={20} />
+          {/* Bottom 3-Card Row (4 cols each) */}
+          <Card className="lg:col-span-4 p-6 flex flex-col justify-between gap-4 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 flex">
+              <div className="w-1/2 bg-emerald-500" />
+              <div className="w-1/3 bg-amber-500" />
+              <div className="w-1/6 bg-rose-500" />
             </div>
-            <h4 className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-              Zero-Layout-Thrash GPU Bars
-            </h4>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Progress bars use hardware-composited scaleX() transforms instead of modifying width, preventing browser reflows even under hundreds of votes per second.
-            </p>
+            <div className="flex flex-col gap-2.5 pt-1">
+              <div className="flex items-center gap-2 text-emerald-500 font-bold text-xs uppercase tracking-wider">
+                <Radio size={15} />
+                <span>60fps Real-Time Sync</span>
+              </div>
+              <h4 className="font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
+                Live Results Without Refreshing
+              </h4>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Server-Sent Events push every tally change instantly to every viewer with zero page flicker.
+              </p>
+            </div>
+            <Badge variant="live" className="w-fit">SSE Stream Active</Badge>
           </Card>
 
-          <Card className="p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-violet-500 bg-violet-500/10">
-              <Shield size={20} />
+          <Card className="lg:col-span-4 p-6 flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center gap-2 text-violet-500 font-bold text-xs uppercase tracking-wider">
+                <Shield size={15} />
+                <span>Flexible Access</span>
+              </div>
+              <h4 className="font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
+                Guest Mode or Verified Sign-In
+              </h4>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Let guests vote in one tap with anti-spam protection, or require OAuth login for trusted team polls.
+              </p>
             </div>
-            <h4 className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-              Dual Authentication & Privacy Shield
-            </h4>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Support for Google, GitHub, and Shomei OIDC login alongside cryptographic anonymous guest fingerprinting with token-bucket rate limiting.
-            </p>
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              {['Guest Fingerprinting', 'Google', 'GitHub', 'Shomei'].map(tag => (
+                <span
+                  key={tag}
+                  className="px-2 py-0.5 rounded-md border"
+                  style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
           </Card>
 
-          <Card className="p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-blue-500 bg-blue-500/10">
-              <BarChart3 size={20} />
+          <Card className="lg:col-span-4 p-6 flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-wider">
+                <Layers size={15} />
+                <span>Full Control</span>
+              </div>
+              <h4 className="font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
+                Host Cockpit &amp; Multi-Step Surveys
+              </h4>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Bundle multiple polls into sequential surveys, pause or reopen rooms anytime, and inspect voter audit logs.
+              </p>
             </div>
-            <h4 className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-              "The Full Picture" Analytics
-            </h4>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Proportional 4-hue distribution synthesis, participant velocity tracking, and creator-only voter audit logs with complete audit trail integrity.
-            </p>
-          </Card>
-
-          <Card className="p-6 flex flex-col gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-rose-500 bg-rose-500/10">
-              <Layers size={20} />
+            <div className="flex items-center gap-2">
+              <Link to="/surveys/new" className="text-xs font-bold hover:underline" style={{ color: 'var(--accent-text)' }}>
+                Build a Survey →
+              </Link>
+              <span className="opacity-30">·</span>
+              <Link to="/profile" className="text-xs font-bold hover:underline" style={{ color: 'var(--text-primary)' }}>
+                Analyze Polls →
+              </Link>
             </div>
-            <h4 className="font-bold text-base" style={{ color: 'var(--text-primary)' }}>
-              Sequential Survey Journeys
-            </h4>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Multi-question surveys guide respondents through interlocking decision steps, concluding with synthesized aggregate outcome reports.
-            </p>
           </Card>
         </div>
       </section>
 
       {/* ========================================================
-          INTERACTIVE ARCHITECTURE DEEP DIVE TABS
+          INTERACTIVE PRODUCT DEEP DIVE TABS
           ======================================================== */}
       <section className="flex flex-col gap-8">
         <Card notched className="p-8 sm:p-10 flex flex-col gap-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-6" style={{ borderColor: 'var(--border-hairline)' }}>
             <div>
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-                Interactive Deep Dive
+                Inside Consensus
               </span>
-              <h3 className="text-2xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>
-                How Consensus Solves Traditional Polling Flaws
+              <h3 className="text-2xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>
+                Built for Speed, Accuracy &amp; Effortless Sharing
               </h3>
             </div>
 
@@ -439,30 +583,30 @@ export default function Landing() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'realtime'
                     ? 'bg-rose-700 text-white shadow-sm'
-                    : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
+                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                Real-Time Delivery
+                Live Streaming
               </button>
               <button
                 onClick={() => setActiveTab('concurrency')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'concurrency'
                     ? 'bg-rose-700 text-white shadow-sm'
-                    : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
+                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                Concurrency Guarantees
+                Safe Vote Swaps
               </button>
               <button
                 onClick={() => setActiveTab('privacy')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTab === 'privacy'
                     ? 'bg-rose-700 text-white shadow-sm'
-                    : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-200'
+                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                Voter Privacy
+                Access Control
               </button>
             </div>
           </div>
@@ -471,31 +615,26 @@ export default function Landing() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
               <div className="flex flex-col gap-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
                 <h4 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Why Native SSE Trumps WebSockets for Polling
+                  Watch every audience vote arrive in real time
                 </h4>
                 <p>
-                  Poll tallies are unidirectional broadcasts: millions of clients listen to aggregate changes, while casting votes occurs via standard idempotent HTTP POST endpoints.
-                </p>
-                <p>
-                  By utilizing <strong>native EventSource (SSE)</strong>, clients bypass complex heartbeat negotiations, proxy connection drops, and memory leaks. Reconnections happen natively without client library bloat.
+                  Share your room on a projector or send the link in chat. Every participant sees tallies and percentage bars move smoothly at 60fps—without ever pressing refresh.
                 </p>
                 <div className="flex items-center gap-2 pt-2">
                   <Badge variant="live">SSE 60fps Active</Badge>
-                  <span className="text-xs font-mono">rAF throttled state sync</span>
+                  <span className="text-xs font-mono">Instant multi-viewer sync</span>
                 </div>
               </div>
               <div
                 className="p-5 rounded-xl border flex flex-col gap-3 font-mono text-xs"
                 style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)' }}
               >
-                <span className="text-emerald-500">// Incoming SSE Stream Frame</span>
+                <span className="text-emerald-500">// Live Room Broadcast Frame</span>
                 <span>event: tally_update</span>
                 <span>data: &#123;</span>
-                <span className="pl-4">"type": "tally_update",</span>
-                <span className="pl-4">"poll_id": "848c773a-49a8-...",</span>
-                <span className="pl-4">"tallies": &#123; "opt_1": 684, "opt_2": 362 &#125;,</span>
-                <span className="pl-4">"total_votes": 1248,</span>
-                <span className="pl-4">"timestamp": 1732189400.12</span>
+                <span className="pl-4">&quot;question&quot;: &quot;What is your favorite fruit?&quot;,</span>
+                <span className="pl-4">&quot;tallies&quot;: &#123; &quot;Mango&quot;: 540, &quot;Strawberry&quot;: 382 &#125;,</span>
+                <span className="pl-4">&quot;total_votes&quot;: 1248</span>
                 <span>&#125;</span>
               </div>
             </div>
@@ -505,27 +644,21 @@ export default function Landing() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
               <div className="flex flex-col gap-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
                 <h4 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Eliminating Race Conditions with Lua Scripts
+                  No misclicks, no lag spikes under crowd bursts
                 </h4>
                 <p>
-                  When a voter switches their choice, two things must occur atomically: their previous choice must decrement, and their new choice must increment.
-                </p>
-                <p>
-                  Consensus executes this in an isolated Redis Lua script. Either both tallies update and the voter key switches atomically, or the operation fails cleanly with zero dirty state.
+                  When a voter changes their mind, Consensus atomically decrements their old choice and increments their new one in Redis memory in under a millisecond—preventing duplicate votes or stalled databases.
                 </p>
               </div>
               <div
                 className="p-5 rounded-xl border flex flex-col gap-3 font-mono text-xs"
                 style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)' }}
               >
-                <span className="text-indigo-500">-- Redis Lua Atomic Swap Execution</span>
-                <span>local old_opt = redis.call('GET', voter_key)</span>
-                <span>if old_opt then</span>
-                <span className="pl-4">redis.call('HINCRBY', poll_key, old_opt, -1)</span>
-                <span>end</span>
-                <span>redis.call('HINCRBY', poll_key, new_opt, 1)</span>
-                <span>redis.call('SET', voter_key, new_opt)</span>
-                <span className="text-emerald-500">// 0.38ms average execution latency</span>
+                <span className="text-indigo-500">-- Atomic Vote Swap (Redis Lua)</span>
+                <span>if old_choice then decrement(old_choice) end</span>
+                <span>increment(new_choice)</span>
+                <span>publish_live_update()</span>
+                <span className="text-emerald-500">✓ Sub-millisecond ingestion · Zero race conditions</span>
               </div>
             </div>
           )}
@@ -534,25 +667,22 @@ export default function Landing() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
               <div className="flex flex-col gap-4 text-sm" style={{ color: 'var(--text-secondary)' }}>
                 <h4 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Trust Without Intrusion
+                  Frictionless for public rooms, strict when you need it
                 </h4>
                 <p>
-                  Public surveys often force invasive signups. Consensus allows creators to host anonymous rooms protected by token-bucket rate limits (5 burst, 1/sec replenishment).
-                </p>
-                <p>
-                  When high-stakes governance requires verified identities, toggle <strong>Require Sign-In</strong> to restrict voting to verified Google, GitHub, or Shomei OIDC accounts.
+                  Keep public polls open for instant one-tap guest voting, or turn on <strong>Require Sign-In</strong> and <strong>Public Audit Trail</strong> in Host Controls for verified team decisions.
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-4 rounded-xl border flex flex-col gap-2" style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)' }}>
                   <Users size={18} className="text-indigo-500" />
-                  <span className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>Anonymous Mode</span>
-                  <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>IP & Token Bucket rate-limiting with zero sign-in friction.</span>
+                  <span className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>Guest Mode</span>
+                  <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Anti-spam rate limits with zero sign-in friction.</span>
                 </div>
                 <div className="p-4 rounded-xl border flex flex-col gap-2" style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-hairline)' }}>
                   <Lock size={18} className="text-emerald-500" />
-                  <span className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>Verified OIDC</span>
-                  <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Cryptographically binds voter key to authentic SSO provider.</span>
+                  <span className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>Verified Sign-In</span>
+                  <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>Supports Google, GitHub, and Shomei OIDC accounts.</span>
                 </div>
               </div>
             </div>
@@ -561,82 +691,112 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          ACTIVE PUBLIC POLLS (Discovery Grid)
+          POPULAR POLL TEMPLATES (With Mini Live Bar Previews)
           ======================================================== */}
       <section id="explore" className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
-              Network Discovery
+              Quick-Start Templates
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>
-              Explore Active Consensus Rooms
+              Launch a Popular Poll in One Click
             </h2>
           </div>
-          <Link to="/polls/new">
-            <Button size="sm">
-              <Vote size={14} />
-              Host New Room
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link to="/polls/new">
+              <Button size="sm" className="gap-1.5">
+                <Vote size={14} />
+                <span>Create Custom Poll</span>
+              </Button>
+            </Link>
+            <Link to="/profile">
+              <Button variant="secondary" size="sm" className="gap-1.5">
+                <BarChart3 size={14} />
+                <span>Analyze Polls</span>
+              </Button>
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[
             {
-              id: 'demo-room-1',
-              title: 'Should AI agent worktrees be merged via strict trunk-based CI or multi-review PRs?',
-              votes: 1420,
-              badge: 'Engineering',
-              options: ['Strict trunk-based CI with automated tests', 'Multi-reviewer PR branches', 'Staged hybrid branch review'],
+              title: 'Where should we go for Friday team lunch?',
+              badge: 'Food & Social',
+              subtitle: 'Quick 1-click template',
+              options: [
+                { label: 'Wood-fired Pizza', pct: 52 },
+                { label: 'Ramen Bar', pct: 31 },
+                { label: 'Taco Stand', pct: 17 },
+              ],
             },
             {
-              id: 'demo-room-2',
-              title: 'Preferred high-throughput key-value cache layer for 2026 real-time stacks?',
-              votes: 2180,
-              badge: 'Infra',
-              options: ['Redis Cluster in-memory', 'Dragonfly multi-threaded cache', 'KeyDB high-throughput fork'],
+              title: 'Which time slot works best for our weekly sync?',
+              badge: 'Scheduling',
+              subtitle: 'Great for teams',
+              options: [
+                { label: 'Tuesday 10:00 AM', pct: 46 },
+                { label: 'Wednesday 2:00 PM', pct: 36 },
+                { label: 'Thursday 4:00 PM', pct: 18 },
+              ],
             },
             {
-              id: 'demo-room-3',
-              title: 'Which authorization model fits distributed micro-frontends best?',
-              votes: 940,
-              badge: 'Security',
-              options: ['HttpOnly SameSite cookies', 'Signed JWT Bearer in header', 'Mutual TLS / WebAuthn tokens'],
+              title: 'What movie should we watch this weekend?',
+              badge: 'Community',
+              subtitle: 'Guest voting ready',
+              options: [
+                { label: 'Sci-Fi Adventure', pct: 49 },
+                { label: 'Classic Comedy', pct: 33 },
+                { label: 'Mystery Thriller', pct: 18 },
+              ],
             },
-          ].map((poll, i) => (
-            <Card
-              key={i}
-              className="p-5 flex flex-col justify-between gap-5 hover:border-indigo-500/40 transition-all hover:-translate-y-1"
-            >
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <Badge variant="live">LIVE</Badge>
-                  <span className="text-xs font-semibold tabular" style={{ color: 'var(--text-secondary)' }}>
-                    {(poll.votes ?? 0).toLocaleString()} voices
-                  </span>
+          ].map((poll, i) => {
+            const optionNames = poll.options.map(o => o.label)
+            const templateUrl = `/polls/new?title=${encodeURIComponent(poll.title)}&options=${encodeURIComponent(optionNames.join('||'))}`
+            return (
+              <Card
+                key={i}
+                className="p-5 flex flex-col justify-between gap-5 hover:border-rose-500/50 transition-colors"
+              >
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <Badge variant="gold">{poll.badge}</Badge>
+                    <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                      {poll.subtitle}
+                    </span>
+                  </div>
+                  <h4 className="font-bold text-sm sm:text-base leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>
+                    {poll.title}
+                  </h4>
                 </div>
-                <h4 className="font-semibold text-sm leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>
-                  {poll.title}
-                </h4>
-              </div>
 
-              <div className="flex flex-col gap-1.5 pt-2 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
-                {poll.options.map((opt, optIdx) => (
-                  <span key={optIdx} className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>
-                    • {opt}
-                  </span>
-                ))}
-              </div>
+                {/* Visual mini option bars */}
+                <div className="flex flex-col gap-2.5 pt-2 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+                  {poll.options.map((opt, optIdx) => (
+                    <div key={optIdx} className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                          {opt.label}
+                        </span>
+                        <span className="font-mono text-[11px] font-bold" style={{ color: 'var(--text-secondary)' }}>
+                          {opt.pct}%
+                        </span>
+                      </div>
+                      <LiveBar percentage={opt.pct} />
+                    </div>
+                  ))}
+                </div>
 
-              <Link to="/polls/new" className="w-full">
-                <Button variant="secondary" size="sm" className="w-full justify-between">
-                  <span>Enter Room</span>
-                  <ExternalLink size={12} />
-                </Button>
-              </Link>
-            </Card>
-          ))}
+                <Link to={templateUrl} className="w-full">
+                  <Button variant="secondary" size="sm" className="w-full justify-between">
+                    <span>Use This Template</span>
+                    <ExternalLink size={12} />
+                  </Button>
+                </Link>
+              </Card>
+            )
+          })}
         </div>
       </section>
 
@@ -649,27 +809,35 @@ export default function Landing() {
             className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg"
             style={{ background: 'var(--accent-primary)', color: '#FFFFFF' }}
           >
-            <Sparkles size={28} />
+            <Zap size={28} />
           </div>
 
           <div className="flex flex-col gap-2 max-w-xl">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               Ready to find consensus?
             </h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              Launch an instant real-time room in 30 seconds. No forced signup required for guest participants.
+            <p className="text-sm sm:text-base leading-relaxed font-medium" style={{ color: 'var(--text-secondary)' }}>
+              Launch a live poll in 30 seconds, share the QR code, and watch real-time analytics unfold.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/polls/new">
-              <Button size="lg" className="min-w-[180px] shadow-lg shadow-rose-900/25">
-                Host a Poll Now
+              <Button size="lg" className="min-w-[180px] shadow-lg shadow-rose-900/25 gap-2">
+                <PlusCircle size={17} />
+                <span>Create a Poll</span>
               </Button>
             </Link>
             <Link to="/surveys/new">
-              <Button variant="secondary" size="lg">
-                Create a Survey
+              <Button variant="secondary" size="lg" className="gap-2">
+                <Layers size={16} />
+                <span>Create a Survey</span>
+              </Button>
+            </Link>
+            <Link to="/profile">
+              <Button variant="secondary" size="lg" className="gap-2">
+                <BarChart3 size={16} />
+                <span>Analyze Polls</span>
               </Button>
             </Link>
           </div>
@@ -680,18 +848,19 @@ export default function Landing() {
           POLISHED FOOTER
           ======================================================== */}
       <footer
-        className="pt-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs"
+        className="pt-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium"
         style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
       >
         <div className="flex items-center gap-2.5">
           <img src="/logo.png" alt="Consensus" className="w-5 h-5 object-contain" />
-          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>Consensus Engine</span>
-          <span>· High-Concurrency Real-Time Polling Platform</span>
+          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>Consensus</span>
+          <span>· Real-Time Polls, Surveys &amp; Analytics</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-6">
-          <a href="#how-it-works" className="hover:underline">Architecture</a>
-          <a href="#explore" className="hover:underline">Explore</a>
+          <Link to="/polls/new" className="hover:underline">Create Poll</Link>
+          <Link to="/surveys/new" className="hover:underline">Create Survey</Link>
+          <Link to="/profile" className="hover:underline">Analyze Polls</Link>
           <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
           <Link to="/terms" className="hover:underline">Terms of Service</Link>
           <Link to="/login" className="hover:underline">Sign In</Link>

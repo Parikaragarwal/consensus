@@ -33,10 +33,9 @@ function generateJigsawPaths() {
       const y = row * 100
       const dir = (col + row) % 2 === 0 ? 1 : -1
       const tabDepth = 11 * dir
-      const neckDepth = 3 * dir
-      d += `L ${x} ${y + 36} `
-      d += `C ${x - neckDepth} ${y + 38}, ${x + tabDepth} ${y + 40}, ${x + tabDepth} ${y + 50} `
-      d += `C ${x + tabDepth} ${y + 60}, ${x - neckDepth} ${y + 62}, ${x} ${y + 64} `
+      d += `L ${x} ${y + 39} `
+      d += `C ${x} ${y + 42}, ${x + tabDepth} ${y + 37}, ${x + tabDepth} ${y + 50} `
+      d += `C ${x + tabDepth} ${y + 63}, ${x} ${y + 58}, ${x} ${y + 61} `
       d += `L ${x} ${y + 100} `
     }
     vPaths.push(d)
@@ -50,10 +49,9 @@ function generateJigsawPaths() {
       const x = col * 100
       const dir = (col + row) % 2 === 0 ? 1 : -1
       const tabDepth = 11 * dir
-      const neckDepth = 3 * dir
-      d += `L ${x + 36} ${y} `
-      d += `C ${x + 38} ${y - neckDepth}, ${x + 40} ${y + tabDepth}, ${x + 50} ${y + tabDepth} `
-      d += `C ${x + 60} ${y + tabDepth}, ${x + 62} ${y - neckDepth}, ${x + 64} ${y} `
+      d += `L ${x + 39} ${y} `
+      d += `C ${x + 42} ${y}, ${x + 37} ${y + tabDepth}, ${x + 50} ${y + tabDepth} `
+      d += `C ${x + 63} ${y + tabDepth}, ${x + 58} ${y}, ${x + 61} ${y} `
       d += `L ${x + 100} ${y} `
     }
     hPaths.push(d)

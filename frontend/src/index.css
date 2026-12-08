@@ -8,20 +8,20 @@
 
 :root {
   color-scheme: light;
-  --bg-base: #FBF9F5;
-  /* Balanced veil so landscape is visible while card & text contrast is protected */
-  --bg-veil: rgba(251, 249, 245, 0.65);
-  --surface-card: rgba(255, 255, 255, 0.94);
-  --surface-elevated: #FFFFFF;
-  --surface-sunken: #F1EFEA;
-  --border-hairline: rgba(246, 97, 81, 0.22);
-  --tile-seam-light: rgba(255, 255, 255, 0.65);
-  --tile-seam-shadow: rgba(120, 80, 50, 0.16);
-  --text-primary: #0F172A;         /* Deep high-contrast slate-900 ink */
-  --text-secondary: #1E293B;       /* Deep slate-800 for maximum readability (10:1 contrast on light vista) */
+  --bg-base: #E5DEC9;
+  /* Light directional mist only in upper sky so nature, pines, and valley shine vibrantly */
+  --bg-veil: linear-gradient(180deg, rgba(252, 249, 242, 0.36) 0%, rgba(252, 249, 242, 0.14) 48%, rgba(15, 23, 42, 0.08) 100%);
+  --surface-card: rgba(255, 253, 248, 0.72);
+  --surface-elevated: rgba(255, 254, 251, 0.88);
+  --surface-sunken: rgba(242, 237, 226, 0.80);
+  --border-hairline: rgba(220, 74, 58, 0.26);
+  --tile-seam-light: rgba(255, 255, 255, 0.45);
+  --tile-seam-shadow: rgba(55, 38, 24, 0.24);
+  --text-primary: #0B1220;         /* Deep obsidian ink for strong readability */
+  --text-secondary: #1E293B;       /* Slate-800 high-contrast secondary text */
   --accent-primary: #F66151;       /* Light Mode Locked: Warm Coral Red */
-  --accent-text: #DC2626;          /* High-contrast red for text on light backgrounds (5.5:1 ratio) */
-  --accent-soft: rgba(246, 97, 81, 0.12);
+  --accent-text: #C81E1E;          /* High-contrast crimson for text on light surfaces */
+  --accent-soft: rgba(246, 97, 81, 0.14);
   --accent-gold: #B45309;          /* Deep Amber Gold */
   --accent-gold-soft: rgba(180, 83, 9, 0.14);
   --status-live: #047857;          /* High-contrast Botanical Emerald */
@@ -30,17 +30,17 @@
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg-base: #0B0E17;
-  --bg-veil: rgba(11, 14, 23, 0.68);
-  --surface-card: rgba(19, 24, 38, 0.92);
+  --bg-veil: rgba(11, 14, 23, 0.60);
+  --surface-card: rgba(19, 24, 38, 0.88);
   --surface-elevated: #182032;
   --surface-sunken: #111726;
-  --border-hairline: rgba(237, 51, 59, 0.24);
+  --border-hairline: rgba(237, 51, 59, 0.26);
   --tile-seam-light: rgba(255, 255, 255, 0.18);
   --tile-seam-shadow: rgba(0, 0, 0, 0.45);
   --text-primary: #FFFFFF;         /* Crisp moonlight pure white */
-  --text-secondary: #CBD5E1;       /* Slate-300 (high contrast 8.5:1 on dark slate) */
+  --text-secondary: #E2E8F0;       /* High-contrast Slate-200 on dark backgrounds */
   --accent-primary: #ED333B;       /* Dark Mode Locked: Vivid Crimson Red */
-  --accent-text: #FF6B72;          /* Luminous high-contrast red for text on dark backgrounds */
+  --accent-text: #FF787E;          /* Luminous high-contrast coral-red for dark surfaces */
   --accent-soft: rgba(237, 51, 59, 0.18);
   --accent-gold: #F59E0B;          /* Celestial Lantern Gold */
   --accent-gold-soft: rgba(245, 158, 11, 0.18);
@@ -60,13 +60,23 @@ html {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .tabular {
@@ -127,17 +137,19 @@ html[data-theme="dark"] .puzzle-tile {
 .puzzle-tile .front,
 .puzzle-tile .back {
   position: absolute;
-  inset: 0;
+  /* 0.5px bleed prevents subpixel straight grid gaps between tiles */
+  inset: -0.5px;
   backface-visibility: hidden;
   background-size: 800% 600%;
   background-position: calc(var(--col, 0) * 100% / 7) calc(var(--row, 0) * 100% / 5);
 }
 
-/* Daylight ("Golden Hour Mosaic"): Clear, vivid sunlit alpine vista */
+/* Daylight ("Golden Hour Mosaic"): Natural alpine colors without milky white wash */
 .puzzle-tile .front {
   background-image:
     url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2400&q=85');
-  background-color: #E2D9CC;
+  background-color: #C7BEA9;
+  filter: brightness(0.93) contrast(1.07) saturate(1.14);
 }
 
 /* Twilight ("Starlit Observatory"): Clear starry night sky over mountains */
@@ -164,16 +176,16 @@ html[data-theme="dark"] .puzzle-tile {
 
 .jigsaw-cut-shadow {
   stroke: var(--tile-seam-shadow);
-  stroke-width: 0.9;
+  stroke-width: 1.5;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transform: translate(0.6px, 0.6px);
+  opacity: 0.45;
 }
 
 .jigsaw-cut-highlight {
   stroke: var(--tile-seam-light);
-  stroke-width: 0.8;
+  stroke-width: 0.75;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
