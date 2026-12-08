@@ -1,40 +1,60 @@
-# Consensus
+<div align="center">
 
-**High-Concurrency, Real-Time Polling & Quorum Engine**
+# 🧩 Consensus
 
-> **Live Production:** [https://consensus.parikar.in](https://consensus.parikar.in)  
-> **Repository:** [`git@github.com:Parikaragarwal/consensus.git`](https://github.com/Parikaragarwal/consensus)
+### *Where fragmented opinions assemble into consensus.*
 
-Consensus is a full-stack, event-driven polling and survey platform engineered in **100% native async Python (FastAPI)** and **React + TypeScript**. Its core architectural objective is eliminating **write amplification and PostgreSQL row-lock contention during sudden vote spikes** by decoupling sub-millisecond in-memory vote ingestion (Redis + atomic Lua) from durable relational persistence (PostgreSQL 16 via a Write-Behind Batch Flusher) and streaming live tallies at 60fps over Server-Sent Events (SSE).
+A high-concurrency, real-time polling and survey engine built with **100% async Python (FastAPI)**, **Redis Lua**, **PostgreSQL 16**, and **React + TypeScript** — engineered to survive sudden vote spikes without database lock contention.
 
----
+[![Live Production](https://img.shields.io/badge/Live-consensus.parikar.in-F66151?style=for-the-badge&logo=googlechrome&logoColor=white)](https://consensus.parikar.in)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Async_ASGI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Redis](https://img.shields.io/badge/Redis_7-Atomic_Lua_%26_Pub%2FSub-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL_16-Amazon_RDS-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![AWS](https://img.shields.io/badge/AWS-EC2_%C2%B7_RDS_%C2%B7_ElastiCache-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/)
 
-## Table of Contents
+[🌐 Visit Live App](https://consensus.parikar.in) · [⚡ Architecture](#-the-engineering-journey) · [☁️ AWS Deployment](#-taking-it-to-production-on-aws) · [🛠️ Local Setup](#%EF%B8%8F-running-locally)
 
-- [1. Problem Statement & Core Architecture](#1-problem-statement--core-architecture)
-- [2. Key Features](#2-key-features)
-- [3. System Design & Engineering Deep-Dive (Interview Reference)](#3-system-design--engineering-deep-dive-interview-reference)
-  - [3.1 Zero-DB-Lock Vote Engine (Atomic Redis Lua)](#31-zero-db-lock-vote-engine-atomic-redis-lua)
-  - [3.2 Write-Behind Cache (`BatchFlusher`)](#32-write-behind-cache-batchflusher)
-  - [3.3 Two-Tier Rate Limiting (Token Bucket + Sliding Window)](#33-two-tier-rate-limiting-token-bucket--sliding-window)
-  - [3.4 Real-Time SSE Streaming & 60fps Client Batching](#34-real-time-sse-streaming--60fps-client-batching)
-  - [3.5 Security, Identity & Privacy Guarantees](#35-security-identity--privacy-guarantees)
-- [4. Database Schema (PostgreSQL 16)](#4-database-schema-postgresql-16)
-- [5. Redis In-Memory Keyspace Design](#5-redis-in-memory-keyspace-design)
-- [6. API Surface Reference](#6-api-surface-reference)
-- [7. Production Deployment & Cloud Architecture (AWS)](#7-production-deployment--cloud-architecture-aws)
-- [8. CI/CD Pipeline (GitHub Actions)](#8-cicd-pipeline-github-actions)
-- [9. Tech Stack & Project Structure](#9-tech-stack--project-structure)
-- [10. Local Development & Verification](#10-local-development--verification)
+</div>
 
 ---
 
-## 1. Problem Statement & Core Architecture
+## ✨ What Is Consensus?
 
-In a naive polling application, every `POST /vote` executes `UPDATE options SET vote_count = vote_count + 1` and `INSERT INTO vote_records` directly against PostgreSQL. Under a sudden burst of 500–1,000+ concurrent voters on the same poll, all transactions serialize on the same `options` row lock, causing connection-pool exhaustion, tail-latency spikes, and deadlocks during mutable vote swaps.
+Most polling apps feel either like static web forms or buckle the moment hundreds of people vote at the exact same second. **Consensus** was built to solve both problems at once:
 
-Consensus solves this with a **Write-Behind Cache + Pub/Sub Fanout** architecture:
+1. **Sub-Millisecond Concurrency Under the Hood:** Votes are ingested in memory via atomic **Redis Lua** scripts, broadcast at **60fps** over **Server-Sent Events (SSE)**, and persisted asynchronously to **PostgreSQL 16** through a **Write-Behind Batch Flusher**.
+2. **Tactile, Living Interface on Top:** Instead of generic forms, creators configure rooms in a **3-Bay Flight Deck Cockpit**, share instant **QR Room Passes** with a fullscreen **Projector Mode**, and watch votes snap into a live **Interlocking Mosaic Quorum Strip**.
 
+### 🎯 Core Capabilities
+
+- 🎛️ **3-Bay Flight Deck Builder & Host Cockpit** (`/polls/new`, `/polls/:id/manage`)
+  - **Governance Engine:** Tactile illuminated policy beacons for *Multi-Selection* (immutable once published to protect ledger integrity), *Voter Authentication* (OAuth-only vs. Guest Fingerprinting), *Public Audit Trail*, *Starts/Expires* scheduling windows, an instant *Open/Close Voting* switch, and a 2-step *Danger Zone* room deletion flow.
+  - **Live Voter Simulator:** Interactive participant preview updating in real time as you author your room.
+  - **Branded `<RoomSharePass />`:** SVG QR code (`qrcode.react`), short room ID chip, one-click link copy, and fullscreen **Projector Mode** for auditoriums and live events.
+- 🗳️ **Magnetic Notch Ballot & Mutable Voting** (`/polls/:id`)
+  - Voters can change their minds at any time—Consensus atomically swaps their previous choice for their new one without race conditions or tally drift.
+  - Keyboard quick-vote (`1`–`9`) and `Q` shortcut for instant sharing.
+- 📊 **Real-Time Analytics & Voter Audit Trail** (`/polls/:id/analytics`)
+  - Live total votes, unique participant counts, proportional **Full Picture** breakdown, and a searchable, paginated **Voter Audit Log**.
+- 📋 **Multi-Question Surveys** (`/surveys/new`, `/surveys/:id`)
+  - Ordered poll groups sharing the exact same high-concurrency Redis pipeline.
+- 🔐 **Multi-Provider OAuth2 / OIDC & Compliance**
+  - Native Python `Authlib` authentication for **Google OIDC**, **GitHub OAuth2**, and **Shomei OIDC** (`auth.parikar.in`), backed by `/privacy` and `/terms` compliance pages.
+
+---
+
+## 🧠 The Engineering Journey
+
+Building Consensus wasn't about wiring CRUD endpoints to a database—it was an exploration of **how high-concurrency systems behave under pressure** and what breaks first when you scale from 1 user to 1,000 simultaneous voters.
+
+### 1. The Bottleneck: Write Amplification & PostgreSQL Row Locks
+In a traditional polling backend, every `POST /vote` hits PostgreSQL directly:
+`UPDATE options SET vote_count = vote_count + 1 WHERE id = ...`
+
+When 500 people vote on the same option in the same second, PostgreSQL serializes all 500 transactions behind a single **row-level exclusive lock**. Connection pools saturate, tail latencies spike, and mutable vote-swaps risk deadlocks.
+
+**What we chose instead:** **Decouple ingestion from persistence.**
 ```text
                         ┌──────────────────────────────────────────────┐
                         │           React + Vite Client                │
@@ -72,246 +92,143 @@ Consensus solves this with a **Write-Behind Cache + Pub/Sub Fanout** architectur
 └─────────────────────────────────────────────┘
 ```
 
----
+### 2. Why Atomic Redis Lua Instead of `WATCH` / `MULTI`?
+Supporting **mutable votes** (changing your vote from Option A to Option B) is notoriously tricky under concurrency. Optimistic locking (`WATCH`) retries repeatedly when a hot key is hammered by hundreds of voters.
 
-## 2. Key Features
+Instead, `services/vote_engine.py` executes a **single atomic Lua script** (`LUA_VOTE_SCRIPT`) inside single-threaded Redis:
+1. Validates the selected option(s) exist in `poll:{id}:tally`.
+2. Checks `poll:{id}:choices` for the voter's prior choice (`user:<uuid>` or `fp:<sha256>`).
+3. **Idempotent short-circuit:** If the voter clicked the exact same option again, it returns immediately (`no_op: true`) with zero mutations.
+4. **Atomic swap:** Decrements old option(s) (`HINCRBY -1`), increments new option(s) (`HINCRBY +1`), updates `poll:{id}:choices` with a 30-day TTL, marks the poll in `polls:dirty`, stages the audit event in `poll:{id}:pending_records`, and `PUBLISH`es a live frame to `channel:poll:{id}`—all in **one round-trip**.
 
-- **3-Bay Flight Deck Poll Builder (`/polls/new`) & Host Cockpit (`/polls/:id/manage`):**
-  - **Left Wing (Governance Engine):** Illuminated tactile policy tiles for **Multi-Selection** (locked post-publish to preserve ledger integrity), **Voter Authentication** (OAuth-only vs. Guest Fingerprinting), **Public Audit Trail**, **Starts At / Expires At** time windows, an instant **Open / Close Voting** toggle, and a 2-step **Danger Zone** room deletion flow.
-  - **Center Console (Ballot Assembly):** Title, markdown-ready voter briefing, and 2–50 reorderable choices.
-  - **Right Wing (Live Voter Simulator & `<RoomSharePass />`):** Real-time interactive ballot preview plus a branded SVG QR code (`qrcode.react`), short room ID, one-click link copy, and fullscreen **Projector Mode**.
-- **Magnetic Notch Ballot & Interlocking Mosaic Quorum Strip (`/polls/:id`):**
-  - Top 6px proportional mosaic bar updating live via SSE, keyboard quick-vote (`1`–`9`), QR hotkey (`Q`), and zero-race **mutable voting** (voters can swap choices cleanly).
-- **Real-Time Analytics & Voter Audit Trail (`/polls/:id/analytics`):**
-  - Live total votes and unique voter counts (`poll:{id}:choices` + PostgreSQL fallback), proportional **Full Picture** bar, and searchable/paginated **Voter Audit Table** (visible when `show_voters=True` or to the creator).
-- **Multi-Question Surveys (`/surveys/new`, `/surveys/:id`):**
-  - Groups ordered polls under a parent survey container, routing every question through the same Redis atomic pipeline.
-- **Multi-Provider OAuth2/OIDC + Compliance Pages:**
-  - Native Python `Authlib` flows for **Google OIDC**, **GitHub OAuth2**, and **Shomei OIDC** (`auth.parikar.in`), plus dedicated `/privacy` and `/terms` compliance pages.
+### 3. The Write-Behind `BatchFlusher` (Single-Writer Principle)
+Every 5 seconds (`BATCH_FLUSH_INTERVAL_SECONDS`), an `asyncio` background worker (`worker/flusher.py`) pops dirty poll IDs from `polls:dirty` and drains them into PostgreSQL in **one ACID transaction** using a bulk `UPDATE options ... FROM (VALUES ...)` plus `vote_records` upserts (`ON CONFLICT DO NOTHING`).
+- **Graceful Shutdown:** When `consensus.service` restarts or receives `SIGTERM`, FastAPI's `lifespan` hook drains any remaining dirty polls before closing connections—so zero votes are lost in transit.
 
----
+### 4. Solving the "Campus Wi-Fi" Rate-Limit Problem
+Naive IP-based rate limiting breaks in classrooms, offices, and conferences where hundreds of legitimate voters share a single NAT IP. We explored and implemented a **Two-Tier Rate Limiter** (`services/rate_limiter.py`):
+- **Tier 1 — Per-Identity Atomic Lua Token Bucket:** Keyed by `user:{uuid}` or salted SHA-256 fingerprint (`IP + User-Agent + Salt + Poll_ID`), giving each participant a burst capacity of 5 votes refilling at 1 token/sec.
+- **Tier 2 — Per-IP Sliding Window (`ZSET`):** A `ZREMRANGEBYSCORE` $\rightarrow$ `ZCARD` $\rightarrow$ `ZADD` $\rightarrow$ `EXPIRE` network guardrail (60 req / 60s) to stop raw flood attacks.
 
-## 3. System Design & Engineering Deep-Dive (Interview Reference)
-
-### 3.1 Zero-DB-Lock Vote Engine (Atomic Redis Lua)
-- **Implementation:** `backend/src/consensus/services/vote_engine.py` (`LUA_VOTE_SCRIPT`)
-- **Why Lua instead of `WATCH`/`MULTI`/`EXEC`?** Optimistic locking (`WATCH`) retries on contention under hot-key spikes. A Lua script executes **atomically inside single-threaded Redis**, guaranteeing zero race conditions in a single network round-trip.
-- **Execution Steps Inside `LUA_VOTE_SCRIPT`:**
-  1. Validates `new_options` is non-empty and respects `allow_multiple` (`"0"` vs `"1"`).
-  2. Verifies every chosen `option_id` exists in `poll:{poll_id}:tally` via `HEXISTS`.
-  3. Reads prior selection from `poll:{poll_id}:choices` (`HGET`) for `voter_key` (`user:<uuid>` or `fp:<sha256>`).
-  4. **Idempotent Short-Circuit:** If `old_choices_json == new_options_json`, returns current tallies immediately as `no_op: true` without mutating counters or marking dirty.
-  5. **Mutable Vote Swap:** If a prior selection exists and differs, atomically decrements old option(s) (`HINCRBY -1`), increments new option(s) (`HINCRBY +1`), updates `poll:{poll_id}:choices` (`HSET` + `EXPIRE` 30 days).
-  6. **Persistence & Broadcast Staging:** Adds `poll_id` to `polls:dirty` (`SADD`), writes the audit event (`user_id`, `voter_hash`, `old_options`, `new_options`, `is_swap`, `timestamp`) to `poll:{poll_id}:pending_records`, and `PUBLISH`es a JSON tally snapshot to `channel:poll:{poll_id}`.
-
-### 3.2 Write-Behind Cache (`BatchFlusher`)
-- **Implementation:** `backend/src/consensus/worker/flusher.py`
-- **Single-Writer Principle:** Only the background `BatchFlusher` writes `options.vote_count` and `vote_records` to PostgreSQL during normal voting, eliminating concurrent row-lock contention.
-- **Batch Flush Cycle (every `BATCH_FLUSH_INTERVAL_SECONDS = 5s`):**
-  1. Pops dirty poll IDs from `polls:dirty` (`SPOP`).
-  2. Reads authoritative counts from `poll:{id}:tally` and pending events from `poll:{id}:pending_records`.
-  3. Executes a single bulk SQL statement per poll:
-     ```sql
-     UPDATE options AS o
-     SET vote_count = v.cnt
-     FROM (VALUES (:opt_0, :cnt_0), ...) AS v(opt_id, cnt)
-     WHERE o.id = v.opt_id;
-     ```
-  4. Processes swaps (`DELETE FROM vote_records ... WHERE option_id = ANY(:old_uuids)`) and inserts new audit rows with `ON CONFLICT DO NOTHING`.
-  5. Commits in **one ACID transaction** and deletes processed keys from `poll:{id}:pending_records`.
-- **Graceful Shutdown:** FastAPI's `lifespan` calls `await flusher.stop()`, which performs a final drain of `polls:dirty` before closing database and Redis pools.
-
-### 3.3 Two-Tier Rate Limiting (Token Bucket + Sliding Window)
-- **Implementation:** `backend/src/consensus/services/rate_limiter.py`
-- **Why Two Tiers?**
-  1. **Per-Identity Atomic Lua Token Bucket (`TokenBucketRateLimiter`):** Keyed by `user:{uuid}` or salted SHA-256 fingerprint (`rate_limit:{identity_key}`), with burst capacity `5` and refill rate `1.0 token/sec`. Keying by voter identity solves the **Campus / Office NAT problem** (users behind a shared Wi-Fi IP do not exhaust each other's quota).
-  2. **Per-IP Sliding Window (`ZSET`):** Keyed by client IP (`X-Forwarded-For` aware) using `ZREMRANGEBYSCORE` -> `ZCARD` -> `ZADD` -> `EXPIRE` (`60` requests / `60s`) as a network-level flood guardrail.
-
-### 3.4 Real-Time SSE Streaming & 60fps Client Batching
-- **Implementation:** `backend/src/consensus/api/sse.py`, `backend/src/consensus/sse/manager.py`, `frontend/src/hooks/usePollStream.ts`
-- **Why SSE over WebSockets?** Tally broadcasts are strictly unidirectional (server $\rightarrow$ client). Standard HTTP `text/event-stream` works natively with `EventSource`, auto-reconnects on transient drops, and avoids bidirectional WebSocket state overhead.
-- **Multi-Worker Fanout & Backpressure:**
-  - `SSEManager` runs a dedicated Redis Pub/Sub listener (`psubscribe("channel:poll:*")`), allowing multiple Uvicorn workers (`--workers 2`) to stay synchronized.
-  - Each connected client gets a bounded `asyncio.Queue(maxsize=100)`. If a slow client's queue fills, frames are dropped (`QueueFull`) rather than leaking server memory.
-  - Sends `: keepalive\n\n` comments every `15s` to prevent reverse-proxy/NAT idle timeouts.
-- **60fps Frontend Rendering:** `usePollStream.ts` buffers incoming `tally_update` events and flushes only the latest snapshot inside `requestAnimationFrame`, preventing React re-render storms during vote bursts.
-
-### 3.5 Security, Identity & Privacy Guarantees
-- **Session Cookies:** Signed with `itsdangerous.URLSafeTimedSerializer` (`consensus_session`), configured with `HttpOnly`, `SameSite=Lax`, and `Secure=True` when `ENVIRONMENT=production`.
-- **Anonymous Fingerprinting:** `SHA-256(IP + "|" + User-Agent + "|" + FINGERPRINT_SALT + "|" + poll_id)` — prevents cross-poll tracking and avoids storing raw IPs in PostgreSQL.
-- **Authorization & Governance:** Creator-only endpoints (`PATCH /polls/{id}`, `PATCH /polls/{id}/status`, `DELETE /polls/{id}`) verify `poll.creator_id == current_user.id`. `allow_multiple` is immutable post-creation to preserve tally semantics.
+### 5. Why Server-Sent Events (SSE) + `requestAnimationFrame` Instead of WebSockets?
+Live poll tallies are strictly **unidirectional** (server $\rightarrow$ client). Using standard HTTP `text/event-stream`:
+- Works cleanly through reverse proxies and firewalls without WebSocket upgrade fragility.
+- Gives us free browser-native reconnection via `EventSource`.
+- Uses a Redis Pub/Sub backplane (`sse/manager.py`) so multiple Uvicorn workers stay in sync, with bounded `asyncio.Queue(maxsize=100)` per client so a slow consumer never leaks server memory.
+- On the client, `usePollStream.ts` buffers incoming `tally_update` frames and flushes only the latest state inside `requestAnimationFrame`, keeping animations locked at **60fps** even during heavy vote bursts.
 
 ---
 
-## 4. Database Schema (PostgreSQL 16)
+<details>
+<summary><strong>📐 Deep-Dive Reference: Database Schema, Redis Keyspace & API Endpoints</strong> (Click to expand)</summary>
 
-Defined via SQLAlchemy 2.0 async models in `backend/src/consensus/models/`:
-
-| Table | Key Columns & Constraints | Purpose |
+### PostgreSQL 16 Schema (`backend/src/consensus/models/`)
+| Table | Key Columns & Invariants | Purpose |
 | :--- | :--- | :--- |
-| **`users`** | `id` (UUID PK), `username`, `email` (UNIQUE, indexed), `created_at` | Authenticated user accounts |
-| **`oauth_accounts`** | `id` (UUID PK), `user_id` (FK `users.id` CASCADE), `provider`, `provider_account_id`, `UNIQUE(provider, provider_account_id)` | Links Google, GitHub, and Shomei OIDC identities to a user |
-| **`surveys`** | `id` (UUID PK), `creator_id` (FK `users.id` CASCADE), `title`, `description`, `created_at` | Optional parent container grouping ordered polls |
-| **`polls`** | `id` (UUID PK), `creator_id` (FK CASCADE), `survey_id` (FK SET NULL), `position`, `title`, `description`, `auth_required`, `allow_multiple`, `show_voters`, `is_active`, `starts_at`, `expires_at`, `created_at` | Poll metadata, schedule windows, and governance flags |
-| **`options`** | `id` (UUID PK), `poll_id` (FK `polls.id` CASCADE), `text`, `vote_count` (updated only by `BatchFlusher`) | Ballot choices and durable vote counts |
-| **`vote_records`** | `id` (UUID PK), `poll_id` (FK CASCADE), `option_id` (FK CASCADE), `user_id` (FK CASCADE, nullable), `voter_hash` (VARCHAR(64), nullable), `created_at` | Durable audit trail & user voting history |
+| `users` | `id` (UUID PK), `username`, `email` (UNIQUE, indexed), `created_at` | Authenticated accounts |
+| `oauth_accounts` | `id`, `user_id` (FK CASCADE), `provider`, `provider_account_id`, `UNIQUE(provider, provider_account_id)` | Links Google, GitHub & Shomei OIDC |
+| `surveys` | `id`, `creator_id` (FK CASCADE), `title`, `description`, `created_at` | Parent container for multi-question surveys |
+| `polls` | `id`, `creator_id`, `survey_id` (FK SET NULL), `position`, `title`, `auth_required`, `allow_multiple`, `show_voters`, `is_active`, `starts_at`, `expires_at` | Poll metadata, schedule & governance rules |
+| `options` | `id`, `poll_id` (FK CASCADE), `text`, `vote_count` (updated exclusively by `BatchFlusher`) | Choices & durable vote counts |
+| `vote_records` | `id`, `poll_id`, `option_id`, `user_id` (nullable), `voter_hash` (nullable), `created_at` | Durable audit trail & voting history |
 
 **Database-Level Invariants on `vote_records`:**
-- **XOR Check Constraint:** Enforces mutual exclusivity between authenticated and guest votes:
-  ```sql
-  CHECK ((user_id IS NOT NULL AND voter_hash IS NULL) OR (user_id IS NULL AND voter_hash IS NOT NULL))
-  ```
-- **Partial Unique Indexes:** Prevents duplicate rows at the database layer:
-  - `UNIQUE (poll_id, option_id, user_id) WHERE user_id IS NOT NULL`
-  - `UNIQUE (poll_id, option_id, voter_hash) WHERE voter_hash IS NOT NULL`
+- **XOR Check Constraint:** `CHECK ((user_id IS NOT NULL AND voter_hash IS NULL) OR (user_id IS NULL AND voter_hash IS NOT NULL))` guarantees mutual exclusivity between authenticated and guest votes.
+- **Partial Unique Indexes:** `UNIQUE (poll_id, option_id, user_id) WHERE user_id IS NOT NULL` and `UNIQUE (poll_id, option_id, voter_hash) WHERE voter_hash IS NOT NULL`.
 
----
-
-## 5. Redis In-Memory Keyspace Design
-
-| Key Pattern | Redis Type | TTL | Purpose |
+### Redis In-Memory Keyspace
+| Key Pattern | Type | TTL | Purpose |
 | :--- | :--- | :--- | :--- |
-| `poll:{poll_id}:tally` | `HASH` | Persistent (cleaned on delete) | `{option_id: count}` updated atomically via `HINCRBY` |
-| `poll:{poll_id}:choices` | `HASH` | 30 days (`CHOICES_TTL_DAYS`) | `{voter_key: JSON_option_ids}` enabling atomic vote swaps & unique voter counts |
-| `polls:dirty` | `SET` | Persistent | Set of modified `poll_id`s queued for the next `BatchFlusher` cycle |
-| `poll:{poll_id}:pending_records` | `HASH` | Cleared on flush | `{voter_key: serialized_event}` staged for ACID `vote_records` upserts |
-| `rate_limit:{identity_key}` | `HASH` | `ceil(cap/rate) + 60s` | Per-identity Lua Token Bucket (`tokens`, `last_updated`) |
-| `ip_rate_limit:{ip}` | `ZSET` | `60s` | Per-IP sliding-window request timestamps |
-| `channel:poll:{poll_id}` | `PUB/SUB` | Ephemeral | Real-time tally delta broadcast channel across Uvicorn workers |
+| `poll:{id}:tally` | `HASH` | Persistent | `{option_id: count}` updated atomically via `HINCRBY` |
+| `poll:{id}:choices` | `HASH` | 30 days | `{voter_key: JSON_option_ids}` for atomic swaps & unique voter counts |
+| `polls:dirty` | `SET` | Persistent | Poll IDs queued for the next `BatchFlusher` cycle |
+| `poll:{id}:pending_records` | `HASH` | Cleared on flush | Staged vote events for ACID `vote_records` upserts |
+| `rate_limit:{identity_key}` | `HASH` | `ceil(cap/rate)+60s` | Per-identity Lua Token Bucket |
+| `ip_rate_limit:{ip}` | `ZSET` | 60s | Per-IP sliding-window flood protection |
+| `channel:poll:{id}` | `PUB/SUB` | Ephemeral | Multi-worker live tally broadcast channel |
+
+### API Surface
+- **Health:** `GET /ping`, `GET /health`
+- **Auth (`/auth`):** `GET /auth/login/{provider}`, `GET /auth/callback/{provider}`, `GET /auth/me`, `POST /auth/logout`, `GET /auth/dev-login` (dev only), `POST /auth/admin-login`
+- **Polls (`/api/v1/polls`):** `POST ""`, `GET /user/me`, `GET /{id}`, `PATCH /{id}`, `PATCH /{id}/status`, `DELETE /{id}`, `POST /{id}/vote`, `GET /{id}/analytics`, `GET /{id}/stream` (SSE)
+- **Surveys (`/api/v1/surveys`):** `POST ""`, `GET /{id}`
+- **Users (`/api/v1/users`):** `GET /me/history`
+
+</details>
 
 ---
 
-## 6. API Surface Reference
+## ☁️ Taking It to Production on AWS
 
-- **Health:** `GET /ping`, `GET /health` (checks live PostgreSQL + Redis connectivity)
-- **Auth (`/auth`):**
-  - `GET /auth/login/{provider}` (`google`, `github`, `shomei`)
-  - `GET /auth/callback/{provider}` (exchanges code, links/creates user, sets `consensus_session` cookie)
-  - `GET /auth/me`, `POST /auth/logout`
-  - `GET /auth/dev-login` (available only when `ENVIRONMENT=development`) & `POST /auth/admin-login`
-- **Polls (`/api/v1/polls`):**
-  - `POST /api/v1/polls` (create poll & warm Redis tally hash)
-  - `GET /api/v1/polls/user/me` (list creator's hosted polls with live Redis tallies)
-  - `GET /api/v1/polls/{poll_id}` (metadata, options, live Redis tallies)
-  - `PATCH /api/v1/polls/{poll_id}` & `PATCH /api/v1/polls/{poll_id}/status` (creator updates & open/close)
-  - `DELETE /api/v1/polls/{poll_id}` (delete poll & purge Redis keys)
-  - `POST /api/v1/polls/{poll_id}/vote` (two-tier rate-limited atomic Lua vote/swap)
-  - `GET /api/v1/polls/{poll_id}/analytics` (live tallies, `unique_voters`, percentage breakdown, voter audit)
-  - `GET /api/v1/polls/{poll_id}/stream` (SSE `text/event-stream` with `event: init`, `event: tally_update`, and `: keepalive`)
-- **Surveys (`/api/v1/surveys`):** `POST /api/v1/surveys`, `GET /api/v1/surveys/{survey_id}`
-- **Users (`/api/v1/users`):** `GET /api/v1/users/me/history`
+Deploying Consensus live at **[https://consensus.parikar.in](https://consensus.parikar.in)** in `ap-southeast-2` (Sydney) was a hands-on dive into real-world AWS infrastructure, Linux networking, and FinOps cost discipline.
 
----
+### 🏗️ Cloud Topology (`vpc-0edf33ccaad7c7bc5`)
+- **Compute (`EC2 t3.micro` · Ubuntu 24.04 LTS · 15 GiB `gp3`):**
+  - *Lesson learned:* `npm run build` and `uv sync` on a 1 GiB RAM `t3.micro` can easily OOM-kill Vite/tsc. Adding a persistent **1 GiB `/swapfile`** in `/etc/fstab` gave builds rock-solid memory headroom.
+- **Managed Database (`Amazon RDS` · PostgreSQL 16 `db.t4g.micro`):**
+  - Runs in a private VPC subnet, completely unreachable from the public internet.
+- **Managed Cache (`Amazon ElastiCache` · Valkey / Redis `cache.t4g.micro`):**
+  - Handles low-latency Lua vote-swapping, rate limiting, and Pub/Sub inside the same private VPC.
 
-## 7. Production Deployment & Cloud Architecture (AWS)
+### 🔒 Network Isolation, Systemd & Caddy
+- **Zero Public Database Exposure (`sg-0f315aa94a6c35ce3`):** Only ports `80`, `443`, and `22` are open to ingress. Ports `5432` (RDS) and `6379` (ElastiCache) block `0.0.0.0/0` and accept traffic **exclusively** from the EC2 Security Group.
+- **Caddy Reverse Proxy (`/etc/caddy/Caddyfile`):** Terminates automatic Let's Encrypt TLS for `consensus.parikar.in`, serves `frontend/dist` directly (`try_files {path} /index.html`), and proxies `/api/*`, `/auth/*`, `/ping`, `/health`, and long-lived SSE streams to Uvicorn (`127.0.0.1:8000 --workers 2`).
+- **Default Filesystem ACLs:** Setting `setfacl -d -m u:caddy:rX` on `frontend/` ensures every fresh `npm run build` is immediately readable by Caddy without manual file copying or proxy reloads.
+- **OAuth Production Callbacks:** Registered `https://consensus.parikar.in/auth/callback/{provider}` across Google, GitHub, and Shomei OIDC using `Secure`, `HttpOnly`, `SameSite=Lax` cookies.
 
-**Target Production Domain:** [https://consensus.parikar.in](https://consensus.parikar.in)  
-**Region:** `ap-southeast-2` (Sydney) · **VPC:** `vpc-0edf33ccaad7c7bc5`
+### 🔄 One-Push CI/CD (GitHub Actions)
+- **CI (`.github/workflows/ci.yml`):** On every push/PR to `main`, GitHub spins up ephemeral `postgres:16-alpine` and `redis:7-alpine` test containers to run `uv run pytest -v` (`test_vote_atomicity.py`), alongside a Node 22 job running `npm ci && npm run build` (`tsc -b && vite build`).
+- **CD (`.github/workflows/deploy.yml`):** Automatically triggers once CI passes on `main`, SSHes into EC2, pulls `main`, syncs `uv`, runs passwordless `sudo systemctl restart consensus` (via `/etc/sudoers.d/consensus-deploy`), rebuilds `frontend/dist`, and polls `https://consensus.parikar.in/health` until healthy.
 
-### 7.1 Cloud Topology & Compute
-- **Compute Host:** AWS EC2 (`t3.micro`, Ubuntu 24.04 LTS, `x86_64`, 15 GiB `gp3` EBS root volume) configured with a persistent 1 GiB `/swapfile` (`fstab`) to guarantee memory headroom during frontend builds and dependency resolution.
-- **Managed Relational Database:** Amazon RDS for PostgreSQL 16 (`db.t4g.micro`) hosting the persistent schema (`users`, `oauth_accounts`, `surveys`, `polls`, `options`, `vote_records`).
-- **Managed In-Memory Store:** Amazon ElastiCache for Valkey / Redis (`cache.t4g.micro`) handling atomic Lua vote-swapping (`HINCRBY`, `HSET`), two-tier rate limiting, and multi-worker Pub/Sub fanout (`channel:poll:*`).
-
-### 7.2 Network Isolation, Systemd & Reverse Proxy
-- **Security Groups (`sg-0f315aa94a6c35ce3`):**
-  - Public ingress restricted to TCP `80` (HTTP), `443` (HTTPS), and `22` (SSH).
-  - PostgreSQL (`5432`) and Redis (`6379`) are blocked from `0.0.0.0/0` and isolated in private VPC subnets allowing inbound traffic exclusively from `sg-0f315aa94a6c35ce3`.
-- **Systemd Service (`/etc/systemd/system/consensus.service`):**
-  - Runs as `ubuntu:ubuntu` in `/home/ubuntu/consensus/backend` loading `/home/ubuntu/consensus/backend/.env`:
-    `uv run uvicorn consensus.main:app --host 127.0.0.1 --port 8000 --workers 2`
-  - `sudo systemctl restart consensus` triggers FastAPI's lifespan shutdown hook to drain `BatchFlusher` from Redis into RDS before stopping workers.
-- **Caddy Reverse Proxy (`/etc/caddy/Caddyfile`):**
-  - Automatic Let's Encrypt TLS for `consensus.parikar.in`, serving `/home/ubuntu/consensus/frontend/dist` (`try_files {path} /index.html`) and proxying `/api/*`, `/auth/*`, `/ping`, `/health`, `/docs`, `/openapi.json` to `127.0.0.1:8000`.
-  - Default filesystem ACLs (`setfacl -d -m u:caddy:rX`) on `/home/ubuntu/consensus/frontend` automatically grant Caddy read access to fresh `npm run build` outputs.
-- **Multi-Provider OAuth/OIDC Callbacks:** Production redirect URIs registered for Google, GitHub, and Shomei (`/auth/callback/{provider}`) with `Secure`, `HttpOnly`, `SameSite=Lax` cookies.
-
-### 7.3 Cost-Controlled Lifecycle (FinOps Guardrail)
-- **Automated Scheduled Shutdown:** Amazon EventBridge Scheduler + AWS Lambda (`boto3`) cron rule stops idle EC2 and RDS instances during off-hours, paired with AWS Free Plan credit limits and budget alerts to keep deployment at **$0.00** cost.
+### 💸 FinOps Guardrail ($0.00 Target Cost)
+- Configured **Amazon EventBridge Scheduler + AWS Lambda (`boto3`)** to automatically stop idle EC2 and RDS instances during off-hours, paired with AWS Free Plan credit limits and budget alerts.
 
 ---
 
-## 8. CI/CD Pipeline (GitHub Actions)
+## 🛠️ Running Locally
 
-- **CI (`.github/workflows/ci.yml`):** Triggers on `push` / `pull_request` to `main`.
-  - **`backend` job:** Spins up ephemeral `postgres:16-alpine` and `redis:7-alpine` service containers on the GitHub runner, installs `uv`, runs `uv sync --frozen`, and executes `uv run pytest -v` (`tests/test_vote_atomicity.py`).
-  - **`frontend` job:** Uses Node 22, runs `npm ci` and `npm run build` (`tsc -b && vite build`) with `VITE_APP_ENV=production` and `VITE_API_URL=https://consensus.parikar.in`.
-- **CD (`.github/workflows/deploy.yml`):** Triggers on `workflow_run` after `CI` succeeds on `main` (or manually via `workflow_dispatch`).
-  - Connects to EC2 via SSH (`EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`), pulls `main`, runs `uv sync --frozen`, executes passwordless `sudo systemctl restart consensus` (`/etc/sudoers.d/consensus-deploy`), builds `frontend/dist`, and verifies `curl -sf https://consensus.parikar.in/health`.
+### Prerequisites
+- Docker & Docker Compose
+- Python 3.12+ with [`uv`](https://docs.astral.sh/uv/)
+- Node.js 20+ & `npm`
 
----
-
-## 9. Tech Stack & Project Structure
-
-| Layer | Technology |
-| :--- | :--- |
-| **Backend** | Python 3.12+, FastAPI, Uvicorn (ASGI), Pydantic v2, SQLAlchemy 2.0 (Async), `asyncpg` |
-| **In-Memory & Streaming** | Redis 7 / Valkey (`redis[hiredis]`), Lua Scripting, Redis Pub/Sub, SSE (`text/event-stream`) |
-| **Auth** | `Authlib` (Google, GitHub, Shomei OIDC), `itsdangerous`, `PyJWT`, `httpx` |
-| **Frontend** | React 18, TypeScript, Vite 6, Tailwind CSS, React Router v6, `qrcode.react`, `lucide-react` |
-| **Infra & CI/CD** | AWS EC2, Amazon RDS, Amazon ElastiCache, Caddy, Systemd, GitHub Actions, EventBridge + Lambda |
-
-```text
-consensus/
-├── .github/workflows/              # ci.yml (Postgres+Redis pytest + Vite build) & deploy.yml (EC2 SSH CD)
-├── docker-compose.yml              # Local PostgreSQL 16 + Redis 7 services
-├── backend/
-│   ├── pyproject.toml              # uv / PEP 621 dependencies & pytest config
-│   ├── src/consensus/
-│   │   ├── main.py                 # FastAPI app, lifespan (flusher + SSE), /health
-│   │   ├── core/                   # Config, asyncpg engine, Redis pool, security/hashing
-│   │   ├── models/                 # SQLAlchemy models (User, OAuthAccount, Survey, Poll, Option, VoteRecord)
-│   │   ├── schemas/                # Pydantic v2 request/response contracts
-│   │   ├── services/               # Lua vote engine & two-tier Redis rate limiter
-│   │   ├── sse/                    # SSEManager + Redis Pub/Sub fanout listener
-│   │   ├── worker/                 # Write-behind BatchFlusher (Redis -> PostgreSQL)
-│   │   └── api/                    # Auth, Polls, Surveys, SSE stream, User history
-│   └── tests/
-│       ├── conftest.py             # Session DB table initialization for clean CI/local test runs
-│       ├── test_vote_atomicity.py  # Concurrent vote, vote-swap, and batch-flush tests
-│       └── load_test.py            # High-concurrency async burst benchmark
-└── frontend/
-    ├── package.json
-    └── src/
-        ├── api/                    # Fetch client, auth, polls, surveys, users APIs
-        ├── hooks/                  # useAuth, usePollStream (rAF-batched EventSource)
-        ├── components/             # Layout (PuzzleBackdrop), RoomSharePass, Analytics charts
-        └── pages/                  # Landing, CreatePoll, PollManage, PollView, Analytics, Profile, SurveyView, PrivacyPolicy, TermsOfService
-```
-
----
-
-## 10. Local Development & Verification
-
-### 1. Start PostgreSQL 16 & Redis 7
 ```bash
+# 1. Start local PostgreSQL 16 & Redis 7
 docker compose up -d
-```
 
-### 2. Configure Environment Variables
-Create a `.env` file in the repository root (all `.env*` files are gitignored):
-```bash
+# 2. Create a root .env file (all .env* files are gitignored)
+cat << 'EOF' > .env
 DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/consensus
 REDIS_URL=redis://localhost:6379/0
-FINGERPRINT_SALT=your-32-char-salt
-SECRET_KEY=your-32-char-session-secret
+FINGERPRINT_SALT=your-32-char-local-salt
+SECRET_KEY=your-32-char-local-session-secret
 ENVIRONMENT=development
 APP_BASE_URL=http://localhost:8000
 FRONTEND_URL=http://localhost:5173
 VITE_API_URL=http://localhost:8000
-```
+EOF
 
-### 3. Run Backend & Frontend
-```bash
-# Terminal 1 — Backend
+# 3. Start Backend API (Terminal 1)
 cd backend && uv sync && uv run uvicorn consensus.main:app --reload --host 0.0.0.0 --port 8000
 
-# Terminal 2 — Frontend
+# 4. Start Frontend Dev Server (Terminal 2)
 cd frontend && npm install && npm run dev
 ```
 
-### 4. Run Tests & Production Build Check
+### Verification & Benchmarks
 ```bash
+# Run atomicity, vote-swap, and batch-flusher integration tests
 cd backend && uv run pytest -v
+
+# Run concurrent burst benchmark
+cd backend && uv run python tests/load_test.py
+
+# Verify production TypeScript + Vite build
 cd frontend && npm run build
 ```
+
+---
+
+<div align="center">
+  Built by <a href="https://github.com/Parikaragarwal"><strong>Parikar Agarwal</strong></a> · Deployed at <a href="https://consensus.parikar.in"><strong>consensus.parikar.in</strong></a>
+</div>
