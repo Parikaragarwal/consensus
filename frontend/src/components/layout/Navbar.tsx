@@ -46,78 +46,84 @@ export default function Navbar() {
         scrolled && 'navbar-scrolled',
       )}
     >
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Logo */}
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Larger Brand Logo */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 font-bold text-xl tracking-tight shrink-0"
+          className="flex items-center gap-3 font-extrabold text-xl sm:text-2xl tracking-tight shrink-0 px-2.5 py-1.5 rounded-xl transition-transform hover:scale-[1.02]"
           style={{ color: 'var(--text-primary)' }}
         >
           <img
             src="/logo.png"
             alt="Consensus"
-            className="w-8 h-8 object-contain transition-transform hover:scale-105"
+            className="w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow-sm"
           />
           <span className="font-extrabold tracking-tight">Consensus</span>
         </Link>
 
-        {/* Quick-Access Product Links */}
-        <div className="hidden md:flex items-center gap-1.5">
+        {/* Elevated Center Pill Dock */}
+        <div
+          className="hidden md:flex items-center gap-1.5 p-1.5 rounded-2xl backdrop-blur-md shadow-sm"
+          style={{
+            background: 'var(--surface-card)',
+            border: '1px solid var(--border-hairline)',
+          }}
+        >
           <Link
             to="/polls/new"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all hover:opacity-90"
             style={{
               background: pathname === '/polls/new' ? 'var(--accent-soft)' : 'transparent',
               color: pathname === '/polls/new' ? 'var(--accent-text)' : 'var(--text-primary)',
             }}
           >
-            <Plus size={15} />
+            <Plus size={16} />
             <span>Create Poll</span>
           </Link>
 
           <Link
             to="/surveys/new"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all hover:opacity-90"
             style={{
               background: pathname === '/surveys/new' ? 'var(--accent-soft)' : 'transparent',
               color: pathname === '/surveys/new' ? 'var(--accent-text)' : 'var(--text-primary)',
             }}
           >
-            <Layers size={15} />
+            <Layers size={16} />
             <span>Create Survey</span>
           </Link>
 
           <Link
             to="/profile"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all hover:opacity-90"
             style={{
               background: pathname === '/profile' ? 'var(--accent-soft)' : 'transparent',
               color: pathname === '/profile' ? 'var(--accent-text)' : 'var(--text-primary)',
             }}
           >
-            <BarChart3 size={15} />
+            <BarChart3 size={16} />
             <span>My Polls &amp; Analytics</span>
           </Link>
         </div>
 
-        {/* Right side */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Right side controls (larger & higher contrast) */}
+        <div className="flex items-center gap-3 shrink-0">
           {/* Theme toggle */}
           <button
             onClick={handleThemeToggle}
             className={clsx(
-              'w-9 h-9 rounded-full flex items-center justify-center transition-all duration-150',
-              'hover:opacity-80 active:scale-95',
+              'w-10 h-10 rounded-full flex items-center justify-center transition-all duration-150 shadow-sm',
+              'hover:opacity-85 active:scale-95',
               iconFlipping && 'theme-icon-flip',
             )}
             style={{
-              background: 'var(--surface-card)',
-              border: '1px solid var(--border-hairline)',
+              background: 'var(--surface-elevated)',
+              border: '1.5px solid var(--border-hairline)',
               color: 'var(--text-primary)',
             }}
             aria-label="Toggle theme"
           >
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
           {user ? (
@@ -125,67 +131,67 @@ export default function Navbar() {
               {/* Create poll CTA */}
               <Link
                 to="/polls/new"
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all duration-150 hover:opacity-90 active:scale-95 shadow-sm"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-150 hover:opacity-95 active:scale-95 shadow-md"
                 style={{
                   background: 'var(--accent-primary)',
                   color: '#FFFFFF',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.30)',
                 }}
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 <span>New Poll</span>
               </Link>
 
               {/* Username chip */}
               <Link
                 to="/profile"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-150"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-bold transition-all duration-150 shadow-sm"
                 style={{
-                  background: 'var(--surface-card)',
-                  border: '1px solid var(--border-hairline)',
+                  background: 'var(--surface-elevated)',
+                  border: '1.5px solid var(--border-hairline)',
                   color: 'var(--text-primary)',
                 }}
                 title="Hosted Polls & Analytics"
               >
-                <User size={14} style={{ color: 'var(--text-secondary)' }} />
+                <User size={15} style={{ color: 'var(--accent-text)' }} />
                 <span>{user.username}</span>
               </Link>
 
               {/* Logout */}
               <button
                 onClick={() => void handleLogout()}
-                className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-150 hover:opacity-80 active:scale-95"
+                className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-150 hover:opacity-85 active:scale-95 shadow-sm"
                 style={{
-                  background: 'var(--surface-card)',
-                  border: '1px solid var(--border-hairline)',
-                  color: 'var(--text-secondary)',
+                  background: 'var(--surface-elevated)',
+                  border: '1.5px solid var(--border-hairline)',
+                  color: 'var(--text-primary)',
                 }}
                 aria-label="Sign out"
               >
-                <LogOut size={16} />
+                <LogOut size={17} />
               </button>
             </>
           ) : (
             <>
               <Link
                 to="/polls/new"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 hover:opacity-90 active:scale-95 shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-150 hover:opacity-95 active:scale-95 shadow-md"
                 style={{
                   background: 'var(--accent-primary)',
                   color: '#FFFFFF',
                   textShadow: '0 1px 2px rgba(0, 0, 0, 0.30)',
                 }}
               >
-                <Plus size={14} />
+                <Plus size={16} />
                 <span>Create Poll</span>
               </Link>
 
               <Link
                 to="/login"
-                className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 hover:opacity-90 active:scale-95"
+                className="px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-150 hover:opacity-90 active:scale-95 shadow-sm"
                 style={{
-                  background: 'var(--surface-card)',
-                  border: '1px solid var(--border-hairline)',
+                  background: 'var(--surface-elevated)',
+                  border: '1.5px solid var(--border-hairline)',
                   color: 'var(--text-primary)',
                 }}
               >

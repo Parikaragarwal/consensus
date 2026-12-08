@@ -18,8 +18,8 @@ import {
   Lock,
   PlusCircle,
   Clock,
-  Check,
   Maximize2,
+  Flame,
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -39,9 +39,15 @@ export default function Landing() {
     { id: '4', emoji: '🫐', text: 'Blueberry', count: 112 },
   ])
   const [userVotedOpt, setUserVotedOpt] = useState<string | null>(null)
+
+  // Interactive Bento Mini-Widgets State
+  const [bentoSwapChoice, setBentoSwapChoice] = useState<'apple' | 'mango' | 'berry'>('mango')
+  const [burstVotes, setBurstVotes] = useState([120, 84, 46])
+
   const [activeTab, setActiveTab] = useState<'realtime' | 'concurrency' | 'privacy'>('realtime')
 
   const totalPreviewVotes = previewVotes.reduce((sum, item) => sum + item.count, 0)
+  const totalBurst = burstVotes[0] + burstVotes[1] + burstVotes[2]
 
   // UUID validation
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -80,6 +86,14 @@ export default function Landing() {
     setUserVotedOpt(optionId)
   }
 
+  const handleSimulateBurst = () => {
+    setBurstVotes(([a, b, c]) => [
+      a + Math.floor(Math.random() * 28) + 10,
+      b + Math.floor(Math.random() * 20) + 5,
+      c + Math.floor(Math.random() * 14) + 3,
+    ])
+  }
+
   const handleJoinSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     let clean = joinInput.trim()
@@ -92,7 +106,7 @@ export default function Landing() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-28 flex flex-col gap-28">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20 flex flex-col gap-28">
       {/* ========================================================
           HERO SECTION: Clear Product Pitch + Pushed CTAs + Tilted Fruit Poll Card
           ======================================================== */}
@@ -198,7 +212,7 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Right Column: Tilted Hero Live Room Card (elevated avoids backdrop-filter rotation artifacts) */}
+        {/* Right Column: Tilted Hero Live Room Card */}
         <div className="lg:col-span-5 flex justify-center lg:justify-end">
           <div
             className="w-full max-w-md lg:rotate-2 hover:rotate-0 transition-transform duration-300 ease-out"
@@ -280,7 +294,8 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          HOW IT WORKS: Visual 3-Step Flow Cards with Mini UI Snapshots
+          RADICAL SECTION 1: CONNECTED WORKFLOW TIMELINE STAGE
+          (Breaks the 3-identical-card pattern!)
           ======================================================== */}
       <section className="flex flex-col gap-10">
         <div className="text-center max-w-3xl mx-auto flex flex-col gap-3">
@@ -290,117 +305,112 @@ export default function Landing() {
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>
             From question to live results in 30 seconds.
           </h2>
-          <p className="text-sm sm:text-base leading-relaxed font-medium" style={{ color: 'var(--text-secondary)' }}>
-            Built for classrooms, team standups, and live events—every vote locks into the live tally the moment it is cast.
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Step 1 */}
-          <Card className="p-6 flex flex-col justify-between gap-5 border-t-2" style={{ borderTopColor: 'var(--accent-primary)' }}>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span
-                  className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
-                  style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-                >
-                  STEP 01
-                </span>
-                <PlusCircle size={20} style={{ color: 'var(--accent-text)' }} />
-              </div>
-              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                Build in the 3-Bay Studio
-              </h3>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Add up to 50 options, configure single or multi-select rules, schedule open/close windows, and preview the ballot live.
-              </p>
-            </div>
-
-            {/* Mini UI Preview */}
+        <Card notched className="p-6 sm:p-10 relative overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 relative">
+            {/* Horizontal dashed connector line on desktop */}
             <div
-              className="p-3 rounded-xl border flex flex-wrap items-center gap-2 text-[11px] font-mono"
-              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
-            >
-              <span className="px-2 py-0.5 rounded bg-rose-500/15 font-semibold" style={{ color: 'var(--accent-text)' }}>● Single-Choice</span>
-              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">Guest OK</span>
-              <span className="inline-flex items-center gap-1 opacity-80"><Clock size={11} /> Timer</span>
-            </div>
-          </Card>
+              aria-hidden="true"
+              className="hidden md:block absolute top-7 left-[14%] right-[14%] border-t-2 border-dashed pointer-events-none opacity-35"
+              style={{ borderColor: 'var(--accent-primary)' }}
+            />
 
-          {/* Step 2 */}
-          <Card className="p-6 flex flex-col justify-between gap-5 border-t-2" style={{ borderTopColor: 'var(--accent-gold)' }}>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span
-                  className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
-                  style={{ background: 'var(--accent-gold-soft)', color: 'var(--accent-gold)' }}
+            {/* Step 1 */}
+            <div className="flex flex-col gap-4 relative z-10">
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center font-mono font-extrabold text-lg shadow-md"
+                  style={{ background: 'var(--accent-primary)', color: '#FFFFFF' }}
                 >
-                  STEP 02
-                </span>
-                <QrCode size={20} style={{ color: 'var(--accent-gold)' }} />
+                  01
+                </div>
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider font-bold" style={{ color: 'var(--accent-text)' }}>
+                    Author
+                  </span>
+                  <h3 className="text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                    Build Your Poll
+                  </h3>
+                </div>
               </div>
-              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                Share QR or Projector View
-              </h3>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Every room gets a scannable QR Room Pass, a direct join link, and fullscreen Projector Mode so crowds join in one scan.
+                Add up to 50 options, configure single or multi-select rules, schedule open/close windows, and preview the ballot live in the 3-Bay Studio.
               </p>
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                <span className="px-2 py-1 rounded-md border" style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}>
+                  2–50 Choices
+                </span>
+                <span className="px-2 py-1 rounded-md border inline-flex items-center gap-1" style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}>
+                  <Clock size={11} /> Start/End Timer
+                </span>
+              </div>
             </div>
 
-            {/* Mini UI Preview */}
-            <div
-              className="p-3 rounded-xl border flex items-center justify-between gap-2 text-[11px] font-mono"
-              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
-            >
-              <span className="truncate opacity-85">consensus.parikar.in/polls/848c</span>
-              <span className="px-2 py-0.5 rounded font-bold shrink-0" style={{ background: 'var(--accent-gold-soft)', color: 'var(--accent-gold)' }}>
-                QR Ready
-              </span>
-            </div>
-          </Card>
-
-          {/* Step 3 */}
-          <Card className="p-6 flex flex-col justify-between gap-5 border-t-2" style={{ borderTopColor: 'var(--status-live)' }}>
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span
-                  className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
-                  style={{ background: 'rgba(16, 185, 129, 0.14)', color: 'var(--status-live)' }}
+            {/* Step 2 */}
+            <div className="flex flex-col gap-4 relative z-10">
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center font-mono font-extrabold text-lg shadow-md"
+                  style={{ background: 'var(--accent-gold)', color: '#FFFFFF' }}
                 >
-                  STEP 03
-                </span>
-                <BarChart3 size={20} style={{ color: 'var(--status-live)' }} />
+                  02
+                </div>
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider font-bold" style={{ color: 'var(--accent-gold)' }}>
+                    Broadcast
+                  </span>
+                  <h3 className="text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                    Share QR or Link
+                  </h3>
+                </div>
               </div>
-              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                Watch &amp; Analyze Live
-              </h3>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Results stream live without refreshing. Pause or reopen rooms anytime, inspect unique voter counts, and audit breakdowns.
+                Every room automatically generates a scannable QR Room Pass, short URL, and fullscreen Projector Mode so crowds vote in one scan.
               </p>
+              <div
+                className="px-3 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between"
+                style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+              >
+                <span className="truncate">consensus.parikar.in/polls/848c</span>
+                <QrCode size={14} style={{ color: 'var(--accent-gold)' }} />
+              </div>
             </div>
 
-            {/* Mini Quorum Mosaic Strip Preview */}
-            <div
-              className="p-3 rounded-xl border flex flex-col gap-2"
-              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
-            >
-              <div className="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5">
+            {/* Step 3 */}
+            <div className="flex flex-col gap-4 relative z-10">
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center font-mono font-extrabold text-lg shadow-md"
+                  style={{ background: 'var(--status-live)', color: '#FFFFFF' }}
+                >
+                  03
+                </div>
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-wider font-bold" style={{ color: 'var(--status-live)' }}>
+                    Analyze
+                  </span>
+                  <h3 className="text-lg font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                    Track Live Results
+                  </h3>
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Votes stream at 60fps without refreshing. Pause or reopen voting anytime from Host Controls, inspect unique voters, and audit breakdowns.
+              </p>
+              <div className="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 mt-1">
                 <div className="h-full bg-rose-500 rounded-l-full" style={{ width: '54%' }} />
                 <div className="h-full bg-amber-500" style={{ width: '31%' }} />
                 <div className="h-full bg-emerald-500 rounded-r-full" style={{ width: '15%' }} />
               </div>
-              <div className="flex justify-between text-[10px] font-mono font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                <span>54% Option A</span>
-                <span>31% B</span>
-                <span>15% C</span>
-              </div>
             </div>
-          </Card>
-        </div>
+          </div>
+        </Card>
       </section>
 
       {/* ========================================================
-          BENTO CAPABILITIES SHOWCASE (Structured Asymmetric Layout)
+          RADICAL SECTION 2: HIGH-CONTRAST INTERACTIVE BENTO MOSAIC
+          (Varied palettes, dark spotlight card, & live interactive toys)
           ======================================================== */}
       <section id="how-it-works" className="flex flex-col gap-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-6" style={{ borderColor: 'var(--border-hairline)' }}>
@@ -409,154 +419,203 @@ export default function Landing() {
               Everything Included
             </span>
             <h2 className="text-3xl font-extrabold mt-1" style={{ color: 'var(--text-primary)' }}>
-              Simple for Everyday Questions. Built for Crowds.
+              An Interactive Toolkit Built for Real Crowds
             </h2>
           </div>
           <p className="text-xs sm:text-sm max-w-md font-medium" style={{ color: 'var(--text-secondary)' }}>
-            Effortless UX on top, powered by an ultra-fast Redis &amp; SSE streaming engine so big audiences never hit slowdowns.
+            Try the interactive controls below—built to feel immediate for voters and effortless for hosts.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Spotlight Card 1 (7 cols): QR Pass & Projector Mode */}
-          <Card notched className="lg:col-span-7 p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div className="flex flex-col gap-3 flex-1">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
+          {/* TILE 1 (7 cols): High-Contrast Obsidian Projector Stage */}
+          <div
+            className="lg:col-span-7 rounded-2xl p-6 sm:p-8 border shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden"
+            style={{
+              background: 'linear-gradient(135deg, #0F172A 0%, #1E1B2E 60%, #2D1622 100%)',
+              borderColor: 'rgba(246, 97, 81, 0.35)',
+              color: '#F8FAFC',
+            }}
+          >
+            <div className="flex flex-col gap-3 flex-1 z-10">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-400">
                 <QrCode size={16} />
-                <span>Room Share Pass</span>
+                <span>Stage &amp; Auditorium Ready</span>
               </div>
-              <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                Instant QR Code &amp; Fullscreen Projector Mode
+              <h3 className="text-2xl font-extrabold text-white">
+                QR Room Pass &amp; Projector Mode
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Throw your poll onto an auditorium screen or projector in one click. Attendees scan from their seat and watch the live vote counter climb together.
+              <p className="text-sm leading-relaxed text-slate-300">
+                Throw a high-contrast QR overlay onto any meeting screen or auditorium projector. Attendees scan from their seats and watch the live tally move together.
               </p>
-              <div className="pt-1">
-                <Link to="/polls/new" className="inline-flex items-center gap-1.5 text-xs font-bold hover:underline" style={{ color: 'var(--accent-text)' }}>
-                  <span>Create a room with QR pass</span>
-                  <ArrowRight size={13} />
+              <div className="pt-2">
+                <Link
+                  to="/polls/new"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white transition-colors"
+                >
+                  <span>Launch a Room Pass</span>
+                  <ArrowRight size={14} />
                 </Link>
               </div>
             </div>
 
-            {/* Clean static mini Projector Pass graphic */}
-            <div
-              className="w-full sm:w-48 shrink-0 p-4 rounded-xl border flex flex-col items-center gap-2.5 text-center"
-              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
-            >
-              <div className="w-16 h-16 rounded-lg bg-white p-2 flex items-center justify-center shadow-sm">
-                <QrCode size={48} className="text-slate-900" />
+            {/* Clean Projector Display Mockup */}
+            <div className="w-full sm:w-48 shrink-0 p-4 rounded-xl bg-slate-950/70 border border-white/15 flex flex-col items-center gap-3 text-center">
+              <div className="w-20 h-20 rounded-xl bg-white p-2 flex items-center justify-center shadow-lg">
+                <QrCode size={58} className="text-slate-900" />
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold" style={{ color: 'var(--status-live)' }}>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>248 LIVE VOTERS</span>
               </div>
-              <span
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold"
-                style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
-              >
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
                 <Maximize2 size={10} />
-                Projector Mode
+                Fullscreen Mode
               </span>
             </div>
-          </Card>
+          </div>
 
-          {/* Spotlight Card 2 (5 cols): Zero-Misclick Atomic Vote Swaps */}
-          <Card className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5">
-            <div className="flex flex-col gap-3">
+          {/* TILE 2 (5 cols): Interactive Vote-Swap Playground */}
+          <Card elevated className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5">
+            <div className="flex flex-col gap-2">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
-                <RefreshCw size={16} />
-                <span>Mutable Votes</span>
+                <RefreshCw size={15} />
+                <span>Try Clicking Below</span>
               </div>
-              <h3 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                Change Your Mind Safely
+              <h3 className="text-xl font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                Zero-Misclick Vote Swaps
               </h3>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Clicked the wrong option? Tap another choice anytime—your previous vote swaps cleanly in memory with zero double-counting.
+                Voters can change their mind anytime—their old choice decrements (-1) and new choice increments (+1) atomically.
               </p>
             </div>
 
-            <div
-              className="p-3.5 rounded-xl border flex items-center justify-between gap-2 text-xs font-mono"
-              style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)' }}
-            >
-              <span className="line-through opacity-55">🍎 Apple (-1)</span>
-              <ArrowRight size={14} style={{ color: 'var(--accent-text)' }} />
-              <span className="font-bold flex items-center gap-1" style={{ color: 'var(--status-live)' }}>
-                <Check size={13} /> 🥭 Mango (+1)
-              </span>
-            </div>
-          </Card>
-
-          {/* Bottom 3-Card Row (4 cols each) */}
-          <Card className="lg:col-span-4 p-6 flex flex-col justify-between gap-4 relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1 flex">
-              <div className="w-1/2 bg-emerald-500" />
-              <div className="w-1/3 bg-amber-500" />
-              <div className="w-1/6 bg-rose-500" />
-            </div>
-            <div className="flex flex-col gap-2.5 pt-1">
-              <div className="flex items-center gap-2 text-emerald-500 font-bold text-xs uppercase tracking-wider">
-                <Radio size={15} />
-                <span>60fps Real-Time Sync</span>
-              </div>
-              <h4 className="font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
-                Live Results Without Refreshing
-              </h4>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Server-Sent Events push every tally change instantly to every viewer with zero page flicker.
-              </p>
-            </div>
-            <Badge variant="live" className="w-fit">SSE Stream Active</Badge>
-          </Card>
-
-          <Card className="lg:col-span-4 p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 text-violet-500 font-bold text-xs uppercase tracking-wider">
-                <Shield size={15} />
-                <span>Flexible Access</span>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { key: 'apple' as const, label: '🍎 Apple' },
+                  { key: 'mango' as const, label: '🥭 Mango' },
+                  { key: 'berry' as const, label: '🫐 Berry' },
+                ].map(item => {
+                  const active = bentoSwapChoice === item.key
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setBentoSwapChoice(item.key)}
+                      className="py-2 px-2.5 rounded-lg text-xs font-bold border transition-colors"
+                      style={{
+                        background: active ? 'var(--accent-primary)' : 'var(--surface-sunken)',
+                        borderColor: active ? 'var(--accent-primary)' : 'var(--border-hairline)',
+                        color: active ? '#FFFFFF' : 'var(--text-primary)',
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
               </div>
-              <h4 className="font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
-                Guest Mode or Verified Sign-In
-              </h4>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Let guests vote in one tap with anti-spam protection, or require OAuth login for trusted team polls.
-              </p>
+              <div
+                className="px-3 py-2 rounded-lg border text-[11px] font-mono flex items-center justify-between"
+                style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
+              >
+                <span>Active choice: <strong style={{ color: 'var(--text-primary)' }}>{bentoSwapChoice}</strong></span>
+                <span className="text-emerald-500 font-bold">Total voices: 1</span>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-              {['Guest Fingerprinting', 'Google', 'GitHub', 'Shomei'].map(tag => (
-                <span
-                  key={tag}
-                  className="px-2 py-0.5 rounded-md border"
-                  style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
-                >
-                  {tag}
+          </Card>
+
+          {/* TILE 3 (5 cols): Interactive Live Burst Simulator */}
+          <Card className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5 border-l-4" style={{ borderLeftColor: 'var(--status-live)' }}>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--status-live)' }}>
+                  <Radio size={15} />
+                  60fps Live Streaming
                 </span>
-              ))}
+                <Badge variant="live">{totalBurst} votes</Badge>
+              </div>
+              <h3 className="text-xl font-extrabold" style={{ color: 'var(--text-primary)' }}>
+                Smooth Under Crowd Spikes
+              </h3>
+              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Watch bars glide smoothly without page reloads or layout jumps even when dozens of voters submit at once.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {burstVotes.map((val, idx) => {
+                const pct = Math.round((val / totalBurst) * 100)
+                return (
+                  <div key={idx} className="flex items-center gap-3 text-xs font-mono">
+                    <span className="w-12 shrink-0 font-bold" style={{ color: 'var(--text-primary)' }}>Opt {idx + 1}</span>
+                    <div className="flex-1">
+                      <LiveBar percentage={pct} />
+                    </div>
+                    <span className="w-10 text-right font-bold" style={{ color: 'var(--accent-text)' }}>{pct}%</span>
+                  </div>
+                )
+              })}
+              <Button type="button" variant="secondary" size="sm" onClick={handleSimulateBurst} className="mt-1 gap-1.5 w-fit">
+                <Flame size={14} className="text-rose-500" />
+                <span>Simulate Vote Burst</span>
+              </Button>
             </div>
           </Card>
 
-          <Card className="lg:col-span-4 p-6 flex flex-col justify-between gap-4">
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-wider">
-                <Layers size={15} />
-                <span>Full Control</span>
+          {/* TILE 4 (7 cols): Access Control + Host Cockpit + Surveys Split */}
+          <Card className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="flex flex-col gap-2.5">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-500">
+                  <Shield size={15} />
+                  <span>Flexible Access</span>
+                </div>
+                <h4 className="font-extrabold text-lg" style={{ color: 'var(--text-primary)' }}>
+                  Guest Voting or OAuth Sign-In
+                </h4>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  Let guests vote in one tap with anti-spam rate limits, or enforce Google, GitHub, or Shomei OIDC sign-in for trusted team decisions.
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1 text-[11px] font-bold">
+                  {['Guest OK', 'Google', 'GitHub', 'Shomei'].map(tag => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-1 rounded-md border"
+                      style={{ background: 'var(--surface-sunken)', borderColor: 'var(--border-hairline)', color: 'var(--text-primary)' }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <h4 className="font-bold text-lg" style={{ color: 'var(--text-primary)' }}>
-                Host Cockpit &amp; Multi-Step Surveys
-              </h4>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Bundle multiple polls into sequential surveys, pause or reopen rooms anytime, and inspect voter audit logs.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link to="/surveys/new" className="text-xs font-bold hover:underline" style={{ color: 'var(--accent-text)' }}>
-                Build a Survey →
-              </Link>
-              <span className="opacity-30">·</span>
-              <Link to="/profile" className="text-xs font-bold hover:underline" style={{ color: 'var(--text-primary)' }}>
-                Analyze Polls →
-              </Link>
+
+              <div className="flex flex-col gap-2.5 sm:border-l sm:pl-6" style={{ borderColor: 'var(--border-hairline)' }}>
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
+                  <Layers size={15} />
+                  <span>Full Host Cockpit</span>
+                </div>
+                <h4 className="font-extrabold text-lg" style={{ color: 'var(--text-primary)' }}>
+                  Surveys, Schedules &amp; Analytics
+                </h4>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  Chain polls into multi-question surveys, pause or reopen voting anytime, and audit participation in real time.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <Link to="/surveys/new">
+                    <Button variant="secondary" size="sm" className="gap-1.5">
+                      <Layers size={13} />
+                      <span>Build Survey</span>
+                    </Button>
+                  </Link>
+                  <Link to="/profile">
+                    <Button variant="secondary" size="sm" className="gap-1.5">
+                      <BarChart3 size={13} />
+                      <span>Analyze Polls</span>
+                    </Button>
+                  </Link>
+                </div>
+              </div>
             </div>
           </Card>
         </div>
@@ -691,7 +750,7 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          POPULAR POLL TEMPLATES (With Mini Live Bar Previews)
+          POPULAR POLL TEMPLATES (Launchpad Cards)
           ======================================================== */}
       <section id="explore" className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -699,7 +758,7 @@ export default function Landing() {
             <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'var(--accent-text, var(--accent-primary))' }}>
               Quick-Start Templates
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold mt-0.5" style={{ color: 'var(--text-primary)' }}>
+            <h2 className="text-2xl sm:text-3xl font-extrabold mt-0.5" style={{ color: 'var(--text-primary)' }}>
               Launch a Popular Poll in One Click
             </h2>
           </div>
@@ -725,6 +784,7 @@ export default function Landing() {
               title: 'Where should we go for Friday team lunch?',
               badge: 'Food & Social',
               subtitle: 'Quick 1-click template',
+              accent: '#F66151',
               options: [
                 { label: 'Wood-fired Pizza', pct: 52 },
                 { label: 'Ramen Bar', pct: 31 },
@@ -735,6 +795,7 @@ export default function Landing() {
               title: 'Which time slot works best for our weekly sync?',
               badge: 'Scheduling',
               subtitle: 'Great for teams',
+              accent: '#D97706',
               options: [
                 { label: 'Tuesday 10:00 AM', pct: 46 },
                 { label: 'Wednesday 2:00 PM', pct: 36 },
@@ -745,6 +806,7 @@ export default function Landing() {
               title: 'What movie should we watch this weekend?',
               badge: 'Community',
               subtitle: 'Guest voting ready',
+              accent: '#059669',
               options: [
                 { label: 'Sci-Fi Adventure', pct: 49 },
                 { label: 'Classic Comedy', pct: 33 },
@@ -757,7 +819,8 @@ export default function Landing() {
             return (
               <Card
                 key={i}
-                className="p-5 flex flex-col justify-between gap-5 hover:border-rose-500/50 transition-colors"
+                className="p-5 flex flex-col justify-between gap-5 border-t-4 hover:border-rose-500/50 transition-colors"
+                style={{ borderTopColor: poll.accent }}
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
@@ -783,7 +846,7 @@ export default function Landing() {
                           {opt.pct}%
                         </span>
                       </div>
-                      <LiveBar percentage={opt.pct} />
+                      <LiveBar percentage={opt.pct} color={poll.accent} />
                     </div>
                   ))}
                 </div>
@@ -845,26 +908,25 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          POLISHED FOOTER
+          HIGH-CONTRAST GLASS FOOTER (Always legible over pine forest)
           ======================================================== */}
-      <footer
-        className="pt-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium"
-        style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
-      >
-        <div className="flex items-center gap-2.5">
-          <img src="/logo.png" alt="Consensus" className="w-5 h-5 object-contain" />
-          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>Consensus</span>
-          <span>· Real-Time Polls, Surveys &amp; Analytics</span>
-        </div>
+      <footer className="pt-2">
+        <Card elevated className="px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm font-semibold">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.png" alt="Consensus" className="w-6 h-6 object-contain" />
+            <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Consensus</span>
+            <span style={{ color: 'var(--text-secondary)' }}>· Real-Time Polls, Surveys &amp; Analytics</span>
+          </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-6">
-          <Link to="/polls/new" className="hover:underline">Create Poll</Link>
-          <Link to="/surveys/new" className="hover:underline">Create Survey</Link>
-          <Link to="/profile" className="hover:underline">Analyze Polls</Link>
-          <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
-          <Link to="/terms" className="hover:underline">Terms of Service</Link>
-          <Link to="/login" className="hover:underline">Sign In</Link>
-        </div>
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-6" style={{ color: 'var(--text-primary)' }}>
+            <Link to="/polls/new" className="hover:underline">Create Poll</Link>
+            <Link to="/surveys/new" className="hover:underline">Create Survey</Link>
+            <Link to="/profile" className="hover:underline">Analyze Polls</Link>
+            <Link to="/privacy" className="hover:underline">Privacy Policy</Link>
+            <Link to="/terms" className="hover:underline">Terms of Service</Link>
+            <Link to="/login" className="hover:underline">Sign In</Link>
+          </div>
+        </Card>
       </footer>
     </div>
   )
